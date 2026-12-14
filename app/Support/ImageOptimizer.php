@@ -12,6 +12,12 @@ use Intervention\Image\ImageManager;
 
 final class ImageOptimizer
 {
+    /**
+     * Folder yang boleh dihapus otomatis. Path di luar daftar ini
+     * (mis. aset legacy di folder public) tidak pernah disentuh.
+     */
+    public const MANAGED_DIRECTORIES = ['products', 'banners', 'home-categories', 'testimonials', 'shipments', 'site', 'brand-logos'];
+
     public function storeOptimized(
         UploadedFile $file,
         string $disk,
@@ -44,7 +50,7 @@ final class ImageOptimizer
             $storage->putFileAs(trim($directory, '/'), $file, basename($filename), ['visibility' => 'public']);
         }
 
-        if ($oldPath !== null && str_starts_with($oldPath, 'products/')) {
+        if ($oldPath !== null && self::isManaged($oldPath)) {
             $storage->delete($oldPath);
         }
 
@@ -57,7 +63,7 @@ final class ImageOptimizer
         $storage = Storage::disk($disk);
 
         foreach ($paths as $path) {
-            if (is_string($path) && str_starts_with($path, 'products/')) {
+            if (is_string($path) && self::isManaged($path)) {
                 $storage->delete($path);
             }
         }
@@ -92,6 +98,21 @@ final class ImageOptimizer
         $storage->put($fallbackPath, (string) file_get_contents($sourcePath), ['visibility' => 'public']);
 
         return $fallbackPath;
+    }
+
+    public static function isManaged(string $path): bool
+    {
+        if (str_contains($path, '..')) {
+            return false;
+        }
+
+        foreach (self::MANAGED_DIRECTORIES as $directory) {
+            if (str_starts_with($path, $directory.'/')) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function supportsOptimization(): bool

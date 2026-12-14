@@ -1,3 +1,5 @@
+export type HighlightBadge = 'TERLARIS' | 'BARU';
+
 export interface CategorySummary {
     id: number;
     name: string;
@@ -27,6 +29,10 @@ export interface ProductSummary {
     minOrder: string | null;
     minOrderQty: number;
     badge: string | null;
+    /** Badge kartu produk versi baru (null = tanpa badge). */
+    highlightBadge: HighlightBadge | null;
+    /** Satuan jual ternormalisasi dari minOrder, mis. "Lusin" / "½ Lusin". */
+    unitLabel: string;
     isNew: boolean;
     isBestSeller: boolean;
     category: CategorySummary;
@@ -56,6 +62,9 @@ export interface CartItem {
     price: number;
     quantity: number;
     image: string | null;
+    /** Untuk tautan ke halaman produk (item lama mungkin belum punya). */
+    slug?: string;
+    categoryName?: string;
 }
 
 export interface WishlistItem {
@@ -66,6 +75,15 @@ export interface WishlistItem {
     minPrice: number;
     maxPrice: number;
     categoryName: string;
+    /** Ditambahkan saat revamp; item lama di localStorage belum punya. */
+    unitLabel?: string;
+    sizes?: string[];
+}
+
+/** Props halaman detail produk. */
+export interface ProductDetailPageProps {
+    product: ProductDetail;
+    related: ProductSummary[];
 }
 
 export interface AdminProductRow {
@@ -83,6 +101,8 @@ export interface AdminProductRow {
     minOrder?: string | null;
     minOrderQty?: number;
     badge?: string | null;
+    highlightBadge?: HighlightBadge | null;
+    unitLabel?: string;
     description?: string | null;
     image: string | null;
     images: string[];
@@ -152,4 +172,150 @@ export interface Banner {
     image_url: string;
     sort_order: number;
     is_active: boolean;
+}
+
+/* ---------------------------------------------------------------------------
+ * Konten CMS (revamp). Sumber: App\Support\SiteSettings::toProps(),
+ * HomeCategoryResource, TestimonialResource, ShipmentProofResource.
+ * ------------------------------------------------------------------------- */
+
+export interface SiteStat {
+    value: string;
+    label: string;
+}
+
+export interface SiteBranch {
+    name: string;
+    address: string;
+    mapsUrl: string | null;
+}
+
+/** Shared prop `site` dari HandleInertiaRequests (tersedia di semua halaman). */
+export interface SiteSettings {
+    announcement: { enabled: boolean; items: string[] };
+    hero: {
+        eyebrow: string | null;
+        title: string;
+        subtitle: string | null;
+        imageUrl: string | null;
+        stats: SiteStat[];
+    };
+    contact: {
+        whatsappNumber: string;
+        phoneDisplay: string | null;
+        hours: string | null;
+        branches: SiteBranch[];
+    };
+    social: {
+        instagram: string | null;
+        facebook: string | null;
+        tiktok: string | null;
+    };
+    footer: { description: string | null };
+    about: { title: string; body: string | null; imageUrl: string | null };
+}
+
+/** Shared prop `navCategories`: kategori utama untuk menu dan footer. */
+export interface NavCategory {
+    title: string;
+    /** Slug kategori katalog; null bila kategori utama belum ditautkan. */
+    slug: string | null;
+}
+
+export interface HomeCategoryItem {
+    id: number;
+    title: string;
+    categoryId: number | null;
+    categorySlug: string | null;
+    categoryName: string | null;
+    /** Gambar yang diunggah admin, atau foto produk terbaru di kategori itu. */
+    imageUrl: string | null;
+    hasCustomImage: boolean;
+    productCount: number;
+    sortOrder: number;
+    isActive: boolean;
+}
+
+export interface TestimonialItem {
+    id: number;
+    customerName: string;
+    shopName: string | null;
+    cityRole: string | null;
+    review: string;
+    photoUrl: string | null;
+    sortOrder: number;
+    isActive: boolean;
+}
+
+export interface ShipmentProofItem {
+    id: number;
+    imageUrl: string | null;
+    caption: string | null;
+    sortOrder: number;
+    isActive: boolean;
+}
+
+/** Props halaman beranda baru (LandingController → Inertia page "Home"). */
+/** Props halaman katalog /products (HomeController, page "Catalog"). */
+export interface CatalogPageProps {
+    banners: Pick<Banner, 'id' | 'image_url'>[];
+    products: LengthAwarePaginated<ProductSummary>;
+    categories: CategorySummary[];
+    brands: BrandOption[];
+    totalProducts: number;
+    filters: {
+        search: string;
+        category: string;
+        brand: string;
+        sort: string;
+    };
+}
+
+/** Props halaman "artikel tidak ditemukan" (404 di /product/{slug}). */
+export interface ProductNotFoundProps {
+    keyword: string;
+    suggestions: ProductSummary[];
+}
+
+/** Logo merek berjalan di beranda (maks. 6, diunggah admin). */
+export interface BrandLogoItem {
+    id: number;
+    name: string;
+    imageUrl: string | null;
+    sortOrder: number;
+    isActive: boolean;
+}
+
+export interface LandingPageProps {
+    homeCategories: HomeCategoryItem[];
+    bestSellers: ProductSummary[];
+    brandLogos: BrandLogoItem[];
+}
+
+/** Props admin Logo Merek. */
+export interface AdminBrandLogosProps {
+    brandLogos: BrandLogoItem[];
+    maxLogos: number;
+}
+
+/** Props halaman /testimoni. */
+export interface TestimonialPageProps {
+    testimonials: TestimonialItem[];
+    shipmentProofs: ShipmentProofItem[];
+}
+
+/** Props halaman /tentang-kami (angka nyata dari database). */
+export interface AboutPageProps {
+    facts: {
+        productCount: number;
+        brandCount: number;
+        categoryCount: number;
+        branchCount: number;
+    };
+}
+
+/** Props admin Pengaturan Website. Nilai mentah (snake_case) untuk form. */
+export interface AdminSiteSettingsProps {
+    settings: Record<string, Record<string, unknown>>;
+    imageUrls: { hero: string | null; about: string | null };
 }

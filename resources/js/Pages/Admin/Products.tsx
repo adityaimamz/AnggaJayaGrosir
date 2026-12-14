@@ -7,6 +7,7 @@ import {
     AdminCategoryOption,
     AdminProductRow,
     BrandOption,
+    HighlightBadge,
     LengthAwarePaginated,
     SizeGuide,
 } from '@/types/domain';
@@ -56,6 +57,7 @@ interface ProductFormData {
     min_order_qty: string;
     min_order: string;
     badge: string;
+    highlight_badge: HighlightBadge | '';
     features_list: { name: string; description: string }[];
     is_new: boolean;
     is_best_seller: boolean;
@@ -64,6 +66,18 @@ interface ProductFormData {
     size_guide_columns: string[];
     size_guide_rows: { label: string; values: string[] }[];
 }
+
+/** Satuan jual baku (lihat Product::unit_label di backend). */
+const UNIT_OPTIONS = ['Lusin', '½ Lusin', 'Pack', 'Pcs', 'Kodi'];
+
+const HIGHLIGHT_BADGE_OPTIONS: {
+    value: HighlightBadge | '';
+    label: string;
+}[] = [
+    { value: '', label: 'Tanpa badge' },
+    { value: 'TERLARIS', label: 'TERLARIS' },
+    { value: 'BARU', label: 'BARU' },
+];
 
 const numberFormatter = new Intl.NumberFormat('id-ID');
 const currencyFormatter = {
@@ -89,8 +103,9 @@ const emptyForm: ProductFormData = {
     retained_image_paths: [],
     description: '',
     min_order_qty: '1',
-    min_order: '',
+    min_order: 'Lusin',
     badge: '',
+    highlight_badge: '',
     features_list: [],
     is_new: false,
     is_best_seller: false,
@@ -119,6 +134,7 @@ function toPayload(data: ProductFormData) {
         min_order_qty: Math.max(1, Number(data.min_order_qty || 1)),
         min_order: data.min_order || null,
         badge: data.badge || null,
+        highlight_badge: data.highlight_badge || null,
         is_new: data.is_new,
         is_best_seller: data.is_best_seller,
         is_active: data.is_active,
@@ -192,6 +208,7 @@ function toEditForm(product: AdminProductRow): ProductFormData {
         min_order_qty: String(product.minOrderQty ?? 1),
         min_order: product.minOrder ?? '',
         badge: product.badge ?? '',
+        highlight_badge: product.highlightBadge ?? '',
         features_list: featuresList,
         is_new: product.isNew ?? false,
         is_best_seller: product.isBestSeller ?? false,
@@ -1066,15 +1083,53 @@ function ProductFormModal({
                         />
                     </Field>
 
-                    <Field label="Satuan Order" error={errors.min_order}>
-                        <input
+                    <Field label="Satuan" error={errors.min_order}>
+                        <select
                             value={data.min_order}
                             onChange={(event) =>
                                 onChange('min_order', event.target.value)
                             }
-                            placeholder="Contoh: setengah lusin, kodi, pcs"
                             className="bg-surface-container focus:border-primary w-full rounded-xl border border-transparent px-3 py-2.5 text-sm focus:outline-none"
-                        />
+                        >
+                            {data.min_order === '' ? (
+                                <option value="">
+                                    Belum diatur (tampil sebagai Lusin)
+                                </option>
+                            ) : null}
+                            {UNIT_OPTIONS.map((unit) => (
+                                <option key={unit} value={unit}>
+                                    {unit}
+                                </option>
+                            ))}
+                            {data.min_order !== '' &&
+                            !UNIT_OPTIONS.includes(data.min_order) ? (
+                                <option value={data.min_order}>
+                                    {data.min_order} (nilai lama)
+                                </option>
+                            ) : null}
+                        </select>
+                    </Field>
+
+                    <Field
+                        label="Badge Kartu Produk"
+                        error={errors.highlight_badge}
+                    >
+                        <select
+                            value={data.highlight_badge}
+                            onChange={(event) =>
+                                onChange(
+                                    'highlight_badge',
+                                    event.target.value as HighlightBadge | '',
+                                )
+                            }
+                            className="bg-surface-container focus:border-primary w-full rounded-xl border border-transparent px-3 py-2.5 text-sm focus:outline-none"
+                        >
+                            {HIGHLIGHT_BADGE_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
                     </Field>
 
                     <Field label="Badge" error={errors.badge}>

@@ -1,7 +1,14 @@
 <?php
 
+use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityHeaders;
+use App\Support\StorefrontNotFound;
 use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -11,13 +18,20 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
-            \App\Http\Middleware\HandleInertiaRequests::class,
-            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
-            \App\Http\Middleware\SecurityHeaders::class,
+            HandleInertiaRequests::class,
+            AddLinkHeadersForPreloadedAssets::class,
+            SecurityHeaders::class,
         ]);
 
         //
     })
-    ->withExceptions(function () {
-        //
+    ->withExceptions(function (Exceptions $exceptions) {
+        // 404 toko memakai halaman Inertia (Errors/NotFound), kecuali JSON/admin.
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
+            if (! $request->isMethod('GET') || $request->expectsJson() || $request->is('admin', 'admin/*')) {
+                return null;
+            }
+
+            return app(StorefrontNotFound::class)->page($request);
+        });
     })->create();

@@ -1,3 +1,5 @@
+import type { NavCategory, SiteSettings } from './domain';
+
 export interface User {
     id: number;
     name: string;
@@ -15,4 +17,6 @@ export type PageProps<
         success?: string;
         error?: string;
     };
+    site: SiteSettings;
+    navCategories: NavCategory[];
 };

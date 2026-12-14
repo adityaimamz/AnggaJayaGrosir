@@ -1,3 +1,5 @@
+import type { HighlightBadge } from '@/types/domain';
+
 interface ProductBadgeSource {
     badge?: string | null;
     isBestSeller?: boolean;
@@ -44,4 +46,12 @@ export function getBadgeClassName(label: string): string {
     }
 
     return 'bg-white/90 text-on-surface border border-white/70';
+}
+
+/**
+ * Badge kartu produk versi revamp (`highlightBadge`): TERLARIS memakai warna
+ * accent dengan teks gelap, BARU memakai ink dengan teks putih.
+ */
+export function getHighlightBadgeClassName(badge: HighlightBadge): string {
+    return badge === 'TERLARIS' ? 'bg-accent text-ink' : 'bg-ink text-white';
 }

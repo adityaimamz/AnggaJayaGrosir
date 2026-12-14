@@ -38,6 +38,7 @@ final class UpdateProductRequest extends FormRequest
             'min_order' => ['nullable', 'string', 'max:100'],
             'min_order_qty' => ['nullable', 'integer', 'min:1'],
             'badge' => ['nullable', 'string', 'max:100'],
+            'highlight_badge' => ['nullable', 'string', Rule::in(Product::HIGHLIGHT_BADGES)],
             'is_new' => ['nullable', 'boolean'],
             'is_best_seller' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],

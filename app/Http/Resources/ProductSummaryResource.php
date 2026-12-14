@@ -28,6 +28,8 @@ class ProductSummaryResource extends JsonResource
             'minOrder' => $this->min_order,
             'minOrderQty' => max(1, (int) ($this->min_order_qty ?? 1)),
             'badge' => $this->badge,
+            'highlightBadge' => $this->highlight_badge,
+            'unitLabel' => $this->unit_label,
             'isNew' => (bool) ($this->is_new ?? false),
             'isBestSeller' => (bool) ($this->is_best_seller ?? false),
             'category' => $this->relationLoaded('category') && $this->category

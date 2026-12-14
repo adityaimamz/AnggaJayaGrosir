@@ -1,728 +1,676 @@
-import AppModal from '@/Components/AppModal';
-import CheckoutModal from '@/Components/CheckoutModal';
 import ImageLightbox from '@/Components/ImageLightbox';
+import Breadcrumb from '@/Components/store/Breadcrumb';
+import ProductCard from '@/Components/store/ProductCard';
+import Stepper from '@/Components/store/Stepper';
+import { useWishlistItems } from '@/hooks/useStoredList';
 import PublicLayout from '@/Layouts/PublicLayout';
-import {
-    CartItem,
-    ProductDetail as ProductDetailType,
-    WishlistItem,
-} from '@/types/domain';
-import { getBadgeClassName, resolveProductBadges } from '@/utils/productBadges';
-import { Link } from '@inertiajs/react';
-import {
-    CheckCircle,
-    ChevronDown,
-    ChevronRight,
-    Heart,
-    MessageCircle,
-    Minus,
-    Plus,
-    Ruler,
-    Search,
-    ShoppingBag,
-    Star,
-    X,
-} from 'lucide-react';
-import { motion } from 'motion/react';
+import { formatRupiah } from '@/lib/format';
+import { addLinesToCart, toggleWishlist, variantLabelOf } from '@/lib/product';
+import { btn } from '@/lib/ui';
+import { cn } from '@/lib/utils';
+import { useWhatsapp } from '@/lib/whatsapp';
+import type { CartItem, ProductDetailPageProps } from '@/types/domain';
+import { notifySuccess } from '@/utils/notify';
+import { Head, Link, router } from '@inertiajs/react';
+import { ChevronRight, Heart, MessageCircle, ShoppingBag } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-interface ProductDetailProps {
-    readonly product: ProductDetailType;
+interface Row {
+    label: string;
+    price: number;
 }
 
-type CartItemWithMinOrder = CartItem & { minQuantity?: number };
+export default function ProductDetail({
+    product,
+    related,
+}: Readonly<ProductDetailPageProps>) {
+    const whatsapp = useWhatsapp();
+    const unit = product.unitLabel || 'Lusin';
+    const minQty = Math.max(1, Number(product.minOrderQty || 1));
+    const categoryHref = product.category
+        ? `/products?category=${encodeURIComponent(product.category.slug)}`
+        : '/products';
 
-function readWishlistItems(): WishlistItem[] {
-    const saved = localStorage.getItem('wishlist_items');
+    // Satu baris per varian (ukuran, atau "Ukuran / Warna" bila 2 tipe).
+    const rows = useMemo<Row[]>(() => {
+        const seen = new Set<string>();
+        const list: Row[] = [];
 
-    return saved ? (JSON.parse(saved) as WishlistItem[]) : [];
-}
-
-export default function ProductDetail({ product }: ProductDetailProps) {
-    const unitLabel = product.minOrder?.trim() || 'pack';
-    const minQuantity = Math.max(1, Number(product.minOrderQty || 1));
-    const badgeLabels = resolveProductBadges(product);
-    const variantTypes = useMemo(
-        () => product.variantTypes ?? [],
-        [product.variantTypes],
-    );
-    const [quantity, setQuantity] = useState(minQuantity);
-    const [selectedOptions, setSelectedOptions] = useState<
-        Record<string, string>
-    >(() => {
-        return product.variants?.[0]?.options || {};
-    });
-
-    const findVariantByOptions = (options: Record<string, string>) => {
-        return product.variants?.find((variant) =>
-            variantTypes.every(
-                (typeName) => variant.options[typeName] === options[typeName],
-            ),
-        );
-    };
-
-    const selectedVariant = useMemo(() => {
-        const exactVariant = product.variants?.find((variant) =>
-            variantTypes.every(
-                (typeName) =>
-                    variant.options[typeName] === selectedOptions[typeName],
-            ),
-        );
-
-        return exactVariant ?? product.variants?.[0];
-    }, [product.variants, selectedOptions, variantTypes]);
-
-    const selectedPrice = Number(selectedVariant?.price ?? product.minPrice);
-    const variantLabel =
-        variantTypes
-            .map((typeName) => selectedVariant?.options[typeName] ?? '')
-            .filter(Boolean)
-            .join(' / ') || 'Default';
-
-    const handleOptionSelect = (typeName: string, option: string) => {
-        const nextOptions = { ...selectedOptions, [typeName]: option };
-        const exactMatch = findVariantByOptions(nextOptions);
-
-        if (exactMatch) {
-            setSelectedOptions(exactMatch.options);
-            return;
-        }
-
-        const fallbackVariant = product.variants?.find(
-            (variant) => variant.options[typeName] === option,
-        );
-
-        if (fallbackVariant) {
-            setSelectedOptions(fallbackVariant.options);
-            return;
-        }
-
-        setSelectedOptions(nextOptions);
-    };
-
-    const images = useMemo(() => {
-        const source = Array.isArray(product.images)
-            ? product.images
-            : [product.image ?? ''];
-
-        const normalized = source.filter(
-            (image): image is string =>
-                typeof image === 'string' && image !== '',
-        );
-
-        return normalized.length > 0
-            ? normalized
-            : ['https://placehold.co/800x1000?text=No+Image'];
-    }, [product.image, product.images]);
-
-    const [activeImage, setActiveImage] = useState<string>(images[0]);
-    const [showAddedModal, setShowAddedModal] = useState(false);
-    const [showCheckoutModal, setShowCheckoutModal] = useState(false);
-    const [showLightbox, setShowLightbox] = useState(false);
-    const [showSizeGuide, setShowSizeGuide] = useState(false);
-    const [showDescription, setShowDescription] = useState(true);
-    const [isWishlisted, setIsWishlisted] = useState(() =>
-        readWishlistItems().some((item) => item.id === product.id),
-    );
-
-    const addToCart = () => {
-        const saved = localStorage.getItem('cart_items');
-        const items: CartItemWithMinOrder[] = saved
-            ? (JSON.parse(saved) as CartItemWithMinOrder[])
-            : [];
-
-        // Check if item exists
-        const existingIdx = items.findIndex(
-            (item) =>
-                item.id === product.id && item.variantLabel === variantLabel,
-        );
-
-        if (existingIdx >= 0) {
-            const currentMinQuantity = Number(
-                items[existingIdx].minQuantity ?? 1,
-            );
-
-            items[existingIdx].minQuantity = Math.max(
-                minQuantity,
-                currentMinQuantity,
-            );
-            items[existingIdx].quantity += quantity;
-        } else {
-            items.push({
-                id: product.id,
-                name: product.name,
-                variantLabel: variantLabel,
-                pack: unitLabel,
-                minQuantity: minQuantity,
-                price: selectedPrice,
-                quantity: quantity,
-                image: product.image,
+        for (const variant of product.variants ?? []) {
+            const label = variantLabelOf(product, variant);
+            if (seen.has(label)) continue;
+            seen.add(label);
+            list.push({
+                label,
+                price: Number(variant.price ?? product.minPrice),
             });
         }
 
-        localStorage.setItem('cart_items', JSON.stringify(items));
-        globalThis.dispatchEvent(new Event('cart:updated'));
-        setShowAddedModal(true);
+        return list.length > 0
+            ? list
+            : [{ label: 'Default', price: Number(product.minPrice) }];
+    }, [product]);
+
+    const [qty, setQty] = useState<Record<string, number>>(() =>
+        // Satu varian: langsung isi jumlah minimal agar bisa langsung pesan.
+        rows.length === 1 ? { [rows[0].label]: minQty } : {},
+    );
+    const [lightbox, setLightbox] = useState<string | null>(null);
+    const wishlisted = useWishlistItems().some(
+        (item) => item.id === product.id,
+    );
+
+    const quantityOf = (label: string) => qty[label] ?? 0;
+    // Dari 0 langsung ke jumlah minimal; di bawah minimal kembali ke 0.
+    const increase = (label: string) =>
+        setQty((current) => ({
+            ...current,
+            [label]: (current[label] ?? 0) === 0 ? minQty : current[label] + 1,
+        }));
+    const decrease = (label: string) =>
+        setQty((current) => {
+            const value = current[label] ?? 0;
+            return { ...current, [label]: value <= minQty ? 0 : value - 1 };
+        });
+
+    const picked = rows.filter((row) => quantityOf(row.label) > 0);
+    const totalQty = picked.reduce(
+        (sum, row) => sum + quantityOf(row.label),
+        0,
+    );
+    const total = picked.reduce(
+        (sum, row) => sum + row.price * quantityOf(row.label),
+        0,
+    );
+    const showSizes = !(rows.length === 1 && rows[0].label === 'Default');
+
+    const images = (product.images?.length ? product.images : [product.image])
+        .filter((image): image is string => Boolean(image))
+        .slice(0, 5);
+
+    const addPicked = (): boolean => {
+        if (picked.length === 0) return false;
+
+        const lines: CartItem[] = picked.map((row) => ({
+            id: product.id,
+            name: product.name,
+            slug: product.slug,
+            categoryName: product.category?.name,
+            variantLabel: row.label,
+            pack: unit,
+            minQuantity: minQty,
+            price: row.price,
+            quantity: quantityOf(row.label),
+            image: product.image,
+        }));
+
+        addLinesToCart(lines);
+        setQty(rows.length === 1 ? { [rows[0].label]: minQty } : {});
+        return true;
     };
 
-    const toggleWishlist = () => {
-        const items = readWishlistItems();
-        const exists = items.some((item) => item.id === product.id);
-        const nextItems = exists
-            ? items.filter((item) => item.id !== product.id)
-            : [
-                  ...items,
-                  {
-                      id: product.id,
-                      name: product.name,
-                      slug: product.slug,
-                      image: product.image,
-                      minPrice: Number(product.minPrice),
-                      maxPrice: Number(product.maxPrice),
-                      categoryName: product.category.name,
-                  },
-              ];
-
-        localStorage.setItem('wishlist_items', JSON.stringify(nextItems));
-        setIsWishlisted(!exists);
-        globalThis.dispatchEvent(new Event('wishlist:updated'));
+    const handleAdd = () => {
+        if (addPicked()) {
+            notifySuccess(
+                picked.length > 1
+                    ? `${picked.length} ukuran masuk keranjang.`
+                    : 'Masuk keranjang.',
+            );
+        }
     };
 
-    const openCheckoutModal = () => {
-        setShowCheckoutModal(true);
+    const handleOrder = () => {
+        if (addPicked()) {
+            router.visit('/cart');
+        }
     };
 
-    const closeCheckoutModal = () => {
-        setShowCheckoutModal(false);
+    const handleWishlist = () => {
+        const saved = toggleWishlist(product);
+        notifySuccess(
+            saved ? 'Tersimpan di wishlist.' : 'Dihapus dari wishlist.',
+        );
     };
 
-    const orderViaWhatsapp = () => {
-        openCheckoutModal();
-    };
+    const askText = `Halo Admin Angga Jaya, saya mau tanya artikel ${product.name}: ${globalThis.location?.href ?? ''}`;
+
+    const summary = (
+        <>
+            {picked.length > 0 ? (
+                <div className="tabular-nums">
+                    <ul className="text-[15px]">
+                        {picked.map((row) => (
+                            <li
+                                key={row.label}
+                                className="border-line flex justify-between gap-3 border-t py-2.5"
+                            >
+                                <span>
+                                    {showSizes && (
+                                        <>
+                                            Ukuran <strong>{row.label}</strong>{' '}
+                                            ×{' '}
+                                        </>
+                                    )}
+                                    {quantityOf(row.label)} {unit.toLowerCase()}
+                                </span>
+                                <span className="font-semibold">
+                                    {formatRupiah(
+                                        row.price * quantityOf(row.label),
+                                    )}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="border-ink flex items-baseline justify-between border-t pt-3.5">
+                        <span className="font-bold">
+                            {totalQty} {unit.toLowerCase()}
+                        </span>
+                        <strong className="heading-tight text-[32px]">
+                            {formatRupiah(total)}
+                        </strong>
+                    </div>
+                </div>
+            ) : (
+                <p className="bg-paper text-ink-soft rounded-xl p-4 text-[15px] leading-relaxed">
+                    Isi jumlah minimal {minQty} {unit.toLowerCase()} di salah
+                    satu {showSizes ? 'ukuran' : 'baris'}.
+                </p>
+            )}
+        </>
+    );
 
     return (
-        <PublicLayout>
-            <div className="mx-auto max-w-7xl px-6 pt-28 pb-20">
-                <motion.nav
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.4 }}
-                    className="text-on-surface-variant mb-8 flex items-center text-sm font-medium tracking-wider uppercase"
-                >
-                    <Link
-                        href="/"
-                        className="hover:text-primary transition-colors"
-                    >
-                        Beranda
-                    </Link>
-                    <ChevronRight className="mx-2 h-4 w-4" />
-                    <Link
-                        href={`/products?category=${product.category.slug}`}
-                        className="hover:text-primary transition-colors"
-                    >
-                        {product.category.name}
-                    </Link>
-                    <ChevronRight className="mx-2 h-4 w-4" />
-                    <span className="text-on-surface">{product.name}</span>
-                </motion.nav>
+        <PublicLayout mobileBarSpace>
+            <Head title={product.name} />
+            <div className="page-wrap pt-6 pb-16 md:pt-8 lg:pb-28">
+                <Breadcrumb
+                    items={[
+                        { label: 'Home', href: '/' },
+                        { label: 'Katalog', href: '/products' },
+                        ...(product.category
+                            ? [
+                                  {
+                                      label: product.category.name,
+                                      href: categoryHref,
+                                  },
+                              ]
+                            : []),
+                        { label: product.name },
+                    ]}
+                />
 
-                <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-                    {/* Product Gallery */}
-                    <div className="lg:col-span-6">
-                        <div className="relative lg:pl-24">
-                            <motion.div
-                                layoutId={`image-${product.id}`}
-                                onClick={() => setShowLightbox(true)}
-                                className="bg-surface-container-lowest group relative aspect-square min-w-0 cursor-zoom-in overflow-hidden rounded-2xl border border-black/5 shadow-sm"
-                            >
-                                <img
-                                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                    alt={product.name}
-                                    src={activeImage}
-                                    referrerPolicy="no-referrer"
-                                />
-                                <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/10" />
-                                <div className="group-hover:blur-0 absolute right-6 bottom-6 translate-y-2 rounded-2xl bg-white/20 p-3 text-white opacity-0 blur-sm backdrop-blur-md transition-all group-hover:translate-y-0 group-hover:opacity-100">
-                                    <Search className="h-6 w-6" />
-                                </div>
-                            </motion.div>
-
-                            <div className="mt-4 flex gap-3 overflow-x-auto pb-1 lg:absolute lg:inset-y-0 lg:left-0 lg:mt-0 lg:w-20 lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1 lg:pb-0">
-                                {images.filter(Boolean).map((img, idx) => (
-                                    <motion.button
-                                        key={`${img}-${idx}`}
-                                        type="button"
-                                        initial={{ opacity: 0, scale: 0.8 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        transition={{
-                                            delay: 0.1 + idx * 0.05,
-                                            duration: 0.3,
-                                        }}
-                                        whileTap={{ scale: 0.95 }}
-                                        onClick={() => setActiveImage(img)}
-                                        className={`bg-surface-container-lowest h-20 w-20 flex-none overflow-hidden rounded-xl border-2 shadow-sm transition-all ${activeImage === img ? 'border-primary' : 'hover:border-primary/50 border-transparent'}`}
-                                    >
-                                        <img
-                                            className="h-full w-full object-cover"
-                                            alt={`${product.name} view ${idx + 1}`}
-                                            src={img}
-                                            referrerPolicy="no-referrer"
-                                        />
-                                    </motion.button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Product Info */}
-                    <div className="flex flex-col lg:col-span-6 lg:max-w-[500px] lg:pl-2">
-                        <motion.h1
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            className="font-headline text-on-surface mb-2 text-xl leading-tight font-extrabold tracking-tight md:text-2xl"
-                        >
-                            {product.name}
-                        </motion.h1>
-
-                        <div className="mb-5 flex flex-wrap gap-x-5 gap-y-2">
-                            <div className="text-on-surface-variant flex items-center gap-2 text-xs">
-                                <span className="text-on-surface font-semibold">
-                                    Kategori:
-                                </span>
-                                <Link
-                                    href={`/products?category=${product.category?.slug}`}
-                                    className="text-primary font-medium hover:underline"
-                                >
-                                    {product.category?.name}
-                                </Link>
-                            </div>
-                            {product.brand && (
-                                <div className="text-on-surface-variant flex items-center gap-2 text-xs">
-                                    <span className="text-on-surface font-semibold">
-                                        Merek:
-                                    </span>
-                                    <Link
-                                        href={`/products?brand=${product.brand.kode}`}
-                                        className="text-primary font-medium hover:underline"
-                                    >
-                                        {product.brand.kode}
-                                    </Link>
-                                </div>
+                {/* Galeri: 2 foto berdampingan, 3–5 foto bisa digeser. */}
+                {images.length > 0 && (
+                    <>
+                        <div
+                            className={cn(
+                                'hide-scrollbar -mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 md:mx-0 md:mt-6 md:gap-4 md:px-0',
                             )}
-                        </div>
-
-                        <div className="mb-6 flex items-center gap-2.5">
-                            {badgeLabels.length > 0 && (
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                    {badgeLabels.map((label) => (
-                                        <span
-                                            key={`${product.id}-${label.toLowerCase()}`}
-                                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase ${getBadgeClassName(label)}`}
-                                        >
-                                            {label}
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
-                            <div className="text-tertiary flex items-center font-bold">
-                                <CheckCircle className="mr-1 h-3.5 w-3.5 fill-current" />
-                                <span className="text-xs">
-                                    Stok Tersedia (Grosir)
-                                </span>
-                            </div>
-                        </div>
-
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.15, duration: 0.4 }}
-                            className="bg-surface-container-low mb-7 rounded-xl p-4"
                         >
-                            <span className="text-on-surface-variant mb-1 block text-xs font-semibold tracking-widest uppercase">
-                                Harga per {unitLabel}
-                            </span>
-                            <div className="text-primary font-headline text-2xl font-black">
-                                Rp {selectedPrice.toLocaleString('id-ID')}
-                            </div>
-                            <div className="text-on-surface-variant mt-1 text-xs font-semibold">
-                                {product.minPrice === product.maxPrice
-                                    ? 'Harga tetap untuk semua variasi'
-                                    : `Rentang harga: Rp ${Number(product.minPrice).toLocaleString('id-ID')} – Rp ${Number(product.maxPrice).toLocaleString('id-ID')}`}
-                            </div>
-                            <p className="text-on-surface-variant mt-2 text-xs italic">
-                                Minimal order: {minQuantity} {unitLabel}
-                            </p>
-                        </motion.div>
-
-                        <div className="space-y-6">
-                            {product.variantTypes?.map((typeName) => {
-                                const availableOptions = Array.from(
-                                    new Set(
-                                        product.variants
-                                            ?.map((v) => v.options[typeName])
-                                            .filter(Boolean),
-                                    ),
-                                );
-
-                                if (availableOptions.length === 0) return null;
-
-                                return (
-                                    <div key={typeName} className="mb-5">
-                                        <div className="mb-3 flex items-center justify-between">
-                                            <span className="text-on-surface text-base font-bold">
-                                                Pilih {typeName}
-                                            </span>
-                                            {typeName.toLowerCase() ===
-                                                'ukuran' &&
-                                                product.sizeGuide &&
-                                                product.sizeGuide.columns
-                                                    .length > 0 && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setShowSizeGuide(
-                                                                true,
-                                                            )
-                                                        }
-                                                        className="text-primary inline-flex items-center gap-1 text-xs font-bold underline"
-                                                    >
-                                                        <Ruler className="h-3 w-3" />
-                                                        Panduan Ukuran
-                                                    </button>
-                                                )}
-                                        </div>
-                                        <div className="flex flex-wrap gap-2">
-                                            {availableOptions.map((opt) => (
-                                                <button
-                                                    key={opt}
-                                                    onClick={() =>
-                                                        handleOptionSelect(
-                                                            typeName,
-                                                            opt,
-                                                        )
-                                                    }
-                                                    className={`flex min-w-[52px] items-center justify-center rounded-lg border-2 px-2.5 py-1.5 text-base font-bold transition-all ${selectedOptions[typeName] === opt ? 'border-primary bg-primary-fixed text-on-primary-fixed shadow-sm' : 'border-surface-container-highest text-on-surface hover:border-primary'}`}
-                                                >
-                                                    {opt}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-
-                            {/* Quantity */}
-                            <div>
-                                <span className="text-on-surface mb-3 block text-base font-bold">
-                                    Jumlah order ({unitLabel})
-                                </span>
-                                <div className="bg-surface-container-highest flex w-max items-center rounded-lg p-1">
-                                    <button
-                                        onClick={() =>
-                                            setQuantity(
-                                                Math.max(
-                                                    minQuantity,
-                                                    quantity - 1,
-                                                ),
-                                            )
-                                        }
-                                        className="text-on-surface hover:bg-surface-container-low flex h-10 w-10 items-center justify-center rounded-md transition-colors"
-                                    >
-                                        <Minus className="h-4 w-4" />
-                                    </button>
-                                    <span className="font-headline w-12 text-center text-lg font-bold">
-                                        {quantity}
-                                    </span>
-                                    <button
-                                        onClick={() =>
-                                            setQuantity(quantity + 1)
-                                        }
-                                        className="text-on-surface hover:bg-surface-container-low flex h-10 w-10 items-center justify-center rounded-md transition-colors"
-                                    >
-                                        <Plus className="h-4 w-4" />
-                                    </button>
-                                </div>
-                                <p className="text-on-surface-variant mt-2 text-xs">
-                                    Minimal pembelian {minQuantity} {unitLabel}
-                                </p>
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className="space-y-3 pt-2">
-                                <motion.button
+                            {images.map((image, index) => (
+                                <button
+                                    key={image}
                                     type="button"
-                                    onClick={toggleWishlist}
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.97 }}
-                                    className={`flex h-12 w-full items-center justify-center gap-2 rounded-xl border text-sm font-bold transition-all ${
-                                        isWishlisted
-                                            ? 'border-primary bg-primary/10 text-primary'
-                                            : 'border-surface-container-highest bg-surface-container-lowest text-on-surface hover:border-primary hover:text-primary'
-                                    }`}
+                                    onClick={() => setLightbox(image)}
+                                    aria-label={`Perbesar foto ${index + 1}`}
+                                    className={cn(
+                                        'bg-tile aspect-[5/4] flex-none cursor-zoom-in snap-start overflow-hidden rounded-2xl md:rounded-[18px]',
+                                        images.length === 1
+                                            ? 'w-full md:w-[calc(50%-8px)]'
+                                            : 'w-[85%] md:w-[calc(50%-8px)]',
+                                    )}
                                 >
-                                    <Heart
-                                        className={`h-5 w-5 ${isWishlisted ? 'fill-current' : ''}`}
+                                    <img
+                                        src={image}
+                                        alt={`${product.name} foto ${index + 1}`}
+                                        className="size-full object-cover"
                                     />
-                                    {isWishlisted
-                                        ? 'TERSIMPAN DI WISHLIST'
-                                        : 'TAMBAH KE WISHLIST'}
-                                </motion.button>
-                                <motion.button
-                                    onClick={addToCart}
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.97 }}
-                                    className="bg-primary flex h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white shadow-lg transition-all hover:brightness-110"
-                                >
-                                    <ShoppingBag className="h-5 w-5" />
-                                    TAMBAH KE KERANJANG
-                                </motion.button>
-                                <motion.button
-                                    type="button"
-                                    onClick={orderViaWhatsapp}
-                                    whileHover={{ scale: 1.02 }}
-                                    whileTap={{ scale: 0.97 }}
-                                    className="bg-tertiary flex h-14 w-full items-center justify-center gap-2 rounded-xl text-base font-bold text-white shadow-lg transition-all hover:brightness-110"
-                                >
-                                    <MessageCircle className="h-5 w-5" />
-                                    PESAN VIA WHATSAPP
-                                </motion.button>
-                            </div>
+                                </button>
+                            ))}
                         </div>
+                        <p className="text-muted mt-2.5 text-[13px] tabular-nums">
+                            {images.length} foto · ketuk untuk memperbesar
+                            {images.length > 2 && ', geser untuk foto lain'}
+                        </p>
+                    </>
+                )}
 
-                        {/* Product Features Bento */}
-                        <div className="mt-8 grid grid-cols-2 gap-3">
-                            <motion.div
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.25, duration: 0.4 }}
-                                className="bg-surface-container-lowest rounded-xl border border-black/5 p-3"
+                <div className="mt-8 grid items-start gap-12 md:mt-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+                    <div className="min-w-0">
+                        <p className="text-muted text-[15px]">
+                            {product.category && (
+                                <Link
+                                    href={categoryHref}
+                                    className="text-brand-ink hover:text-brand-hover font-semibold"
+                                >
+                                    {product.category.name}
+                                </Link>
+                            )}
+                            {product.brand && (
+                                <>
+                                    {' '}
+                                    · Merek{' '}
+                                    {product.brand.keterangan ||
+                                        product.brand.kode}
+                                </>
+                            )}
+                        </p>
+                        <h1 className="heading-tight mt-2.5 text-[34px] md:text-[56px]">
+                            {product.name}
+                        </h1>
+                        <p className="mt-3.5 flex items-center gap-2 text-[15px] font-semibold">
+                            <span
+                                className={cn(
+                                    'size-2 rounded-full',
+                                    product.totalStock > 0
+                                        ? 'bg-wa'
+                                        : 'bg-slate-400',
+                                )}
+                            />
+                            <span
+                                className={
+                                    product.totalStock > 0
+                                        ? 'text-green-800'
+                                        : 'text-ink-soft'
+                                }
                             >
-                                <Star className="text-secondary mb-1.5 h-5 w-5 fill-current" />
-                                <h4 className="text-xs font-bold">
-                                    Bahan Premium
-                                </h4>
-                                <p className="text-on-surface-variant text-[11px] leading-4">
-                                    Bahan lembut dan tidak gatal.
-                                </p>
-                            </motion.div>
-                            <motion.div
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.35, duration: 0.4 }}
-                                className="bg-surface-container-lowest rounded-xl border border-black/5 p-3"
-                            >
-                                <CheckCircle className="text-secondary mb-1.5 h-5 w-5 fill-current" />
-                                <h4 className="text-xs font-bold">
-                                    Grosir Ready
-                                </h4>
-                                <p className="text-on-surface-variant text-[11px] leading-4">
-                                    Stok aman untuk partai besar.
-                                </p>
-                            </motion.div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Description Section */}
-                <motion.section
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3, duration: 0.5 }}
-                    className="mt-20 border-t border-black/10"
-                >
-                    <button
-                        type="button"
-                        aria-expanded={showDescription}
-                        onClick={() =>
-                            setShowDescription((isVisible) => !isVisible)
-                        }
-                        className="text-on-surface flex w-full items-center justify-between border-b border-black/10 py-6 text-left"
-                    >
-                        <span className="font-headline text-sm font-extrabold tracking-wide uppercase">
-                            Detail Produk
-                        </span>
-                        <ChevronDown
-                            className={`h-5 w-5 transition-transform duration-300 ${showDescription ? 'rotate-180' : ''}`}
-                        />
-                    </button>
-
-                    {showDescription && (
-                        <motion.div
-                            initial={{ opacity: 0, y: -8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="max-w-5xl py-7"
-                        >
-                            <p className="text-on-surface-variant text-sm leading-7 whitespace-pre-line md:text-[15px]">
+                                {product.totalStock > 0
+                                    ? 'Stok tersedia'
+                                    : 'Stok sedang kosong, tanyakan ke admin'}
+                            </span>
+                        </p>
+                        {product.description && (
+                            <p className="text-ink-soft mt-4 max-w-[620px] text-[17px] leading-relaxed whitespace-pre-line md:text-lg">
                                 {product.description}
                             </p>
+                        )}
 
-                            {product.features &&
-                                product.features.length > 0 && (
-                                    <div className="border-surface-container-highest mt-8 border-t pt-6">
-                                        <h3 className="font-headline text-on-surface mb-4 text-xs font-extrabold tracking-wide uppercase">
-                                            Spesifikasi Produk
-                                        </h3>
-                                        <ul className="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
-                                            {product.features.map(
-                                                (feature, idx) => (
-                                                    <li
-                                                        key={feature}
-                                                        className="flex gap-3"
-                                                    >
-                                                        <span className="text-primary mt-0.5 text-xs font-black">
-                                                            {(idx + 1)
-                                                                .toString()
-                                                                .padStart(
-                                                                    2,
-                                                                    '0',
-                                                                )}
-                                                        </span>
-                                                        <div>
-                                                            <strong className="text-on-surface block text-sm font-bold">
-                                                                {feature}
-                                                            </strong>
-                                                            {product
-                                                                .featureDescriptions?.[
-                                                                idx
-                                                            ] && (
-                                                                <span className="text-on-surface-variant mt-1 block text-sm leading-6 whitespace-pre-line">
-                                                                    {
-                                                                        product
-                                                                            .featureDescriptions[
-                                                                            idx
-                                                                        ]
-                                                                    }
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                    </li>
-                                                ),
-                                            )}
-                                        </ul>
-                                    </div>
-                                )}
-                        </motion.div>
-                    )}
-                </motion.section>
-            </div>
-
-            <AppModal
-                open={showAddedModal}
-                title="Keranjang Diperbarui"
-                description="Produk berhasil ditambahkan ke keranjang belanja."
-                onClose={() => setShowAddedModal(false)}
-            >
-                <div className="mt-4 flex items-center justify-end gap-2">
-                    <Link
-                        type="button"
-                        href="/cart"
-                        className="bg-surface-container rounded-xl px-4 py-2 text-sm font-semibold"
-                    >
-                        Lihat Keranjang
-                    </Link>
-                    <button
-                        onClick={() => setShowAddedModal(false)}
-                        className="bg-primary rounded-xl px-4 py-2 text-sm font-bold text-white"
-                    >
-                        Lanjut Belanja
-                    </button>
-                </div>
-            </AppModal>
-
-            <CheckoutModal
-                open={showCheckoutModal}
-                onClose={closeCheckoutModal}
-                totalAmount={selectedPrice * quantity}
-                items={[
-                    {
-                        id: product.id,
-                        name: product.name,
-                        size: variantLabel,
-                        pack: unitLabel,
-                        price: selectedPrice,
-                        quantity: quantity,
-                    },
-                ]}
-            />
-
-            <ImageLightbox
-                isOpen={showLightbox}
-                src={activeImage}
-                alt={product.name}
-                onClose={() => setShowLightbox(false)}
-            />
-
-            {/* Size Guide Modal */}
-            {showSizeGuide && product.sizeGuide && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="bg-surface-container-lowest max-h-[80vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-black/5 p-6 shadow-2xl"
-                    >
-                        <div className="mb-5 flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                                <Ruler className="text-primary h-5 w-5" />
-                                <h3 className="font-headline text-on-surface text-lg font-black">
-                                    Panduan Ukuran
-                                </h3>
+                        <section className="mt-10 md:mt-11">
+                            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                                <h2 className="heading-tight text-2xl md:text-[28px]">
+                                    {showSizes
+                                        ? 'Pesan per ukuran'
+                                        : 'Jumlah pesanan'}
+                                </h2>
+                                <span className="text-muted text-sm">
+                                    {showSizes &&
+                                        'Isi beberapa ukuran sekaligus · '}
+                                    Minimal {minQty} {unit.toLowerCase()}
+                                </span>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => setShowSizeGuide(false)}
-                                className="text-on-surface-variant hover:bg-surface-container rounded-lg p-2 transition-colors"
-                            >
-                                <X className="h-5 w-5" />
-                            </button>
-                        </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full text-sm">
+                            <table className="mt-4 w-full border-collapse text-base tabular-nums">
                                 <thead>
-                                    <tr className="border-primary/20 border-b-2">
-                                        <th className="text-primary py-3 pr-4 text-left text-xs font-bold tracking-wider uppercase">
-                                            Ukuran
-                                        </th>
-                                        {product.sizeGuide.columns.map(
-                                            (col) => (
-                                                <th
-                                                    key={col}
-                                                    className="text-on-surface-variant px-3 py-3 text-left text-xs font-bold tracking-wider uppercase"
-                                                >
-                                                    {col}
-                                                </th>
-                                            ),
+                                    <tr className="border-ink text-muted border-b text-left text-[13px] font-semibold">
+                                        {showSizes && (
+                                            <th className="pr-3 pb-3">
+                                                Ukuran
+                                            </th>
                                         )}
+                                        <th className="px-3 pb-3 max-sm:hidden">
+                                            Harga / {unit}
+                                        </th>
+                                        <th className="px-3 pb-3">
+                                            Jumlah ({unit.toLowerCase()})
+                                        </th>
+                                        <th className="pb-3 pl-3 text-right">
+                                            Subtotal
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {product.sizeGuide.rows.map((row, i) => (
-                                        <tr
-                                            key={i}
-                                            className="border-surface-container-highest hover:bg-surface-container-low border-b transition-colors"
-                                        >
-                                            <td className="text-on-surface py-3 pr-4 font-bold">
-                                                {row.label}
-                                            </td>
-                                            {row.values.map((val, vi) => (
-                                                <td
-                                                    key={vi}
-                                                    className="text-on-surface-variant px-3 py-3"
-                                                >
-                                                    {val || '-'}
+                                    {rows.map((row) => {
+                                        const value = quantityOf(row.label);
+
+                                        return (
+                                            <tr
+                                                key={row.label}
+                                                className={cn(
+                                                    'border-line border-b align-middle',
+                                                    value > 0 && 'bg-[#fff7f4]',
+                                                )}
+                                            >
+                                                {showSizes && (
+                                                    <td className="py-3.5 pr-3 pl-1">
+                                                        <span className="text-lg font-extrabold">
+                                                            {row.label}
+                                                        </span>
+                                                        <span className="text-ink-soft block text-sm font-semibold sm:hidden">
+                                                            {formatRupiah(
+                                                                row.price,
+                                                            )}
+                                                        </span>
+                                                    </td>
+                                                )}
+                                                <td className="px-3 py-3.5 font-bold max-sm:hidden">
+                                                    {formatRupiah(row.price)}
                                                 </td>
-                                            ))}
-                                        </tr>
-                                    ))}
+                                                <td className="px-3 py-3.5">
+                                                    <Stepper
+                                                        value={value}
+                                                        size="lg"
+                                                        label={
+                                                            showSizes
+                                                                ? `ukuran ${row.label}`
+                                                                : 'jumlah'
+                                                        }
+                                                        canDecrease={value > 0}
+                                                        onDecrease={() =>
+                                                            decrease(row.label)
+                                                        }
+                                                        onIncrease={() =>
+                                                            increase(row.label)
+                                                        }
+                                                    />
+                                                </td>
+                                                <td
+                                                    className={cn(
+                                                        'py-3.5 pl-3 text-right font-bold whitespace-nowrap',
+                                                        value === 0 &&
+                                                            'text-slate-400',
+                                                    )}
+                                                >
+                                                    {value > 0
+                                                        ? formatRupiah(
+                                                              row.price * value,
+                                                          )
+                                                        : '–'}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
-                        </div>
-                        <p className="text-on-surface-variant mt-4 text-center text-xs italic">
-                            * Ukuran dapat sedikit berbeda tergantung produksi
+                            <div className="mt-6 lg:hidden">{summary}</div>
+                        </section>
+
+                        <section className="mt-14 grid gap-10 md:mt-16 md:grid-cols-2">
+                            <div>
+                                <h2 className="heading-tight text-2xl">
+                                    Detail produk
+                                </h2>
+                                <dl className="mt-3.5 text-[15px]">
+                                    {[
+                                        [
+                                            'Merek',
+                                            product.brand?.keterangan ||
+                                                product.brand?.kode,
+                                        ],
+                                        ['Kategori', product.category?.name],
+                                        [
+                                            'Ukuran',
+                                            showSizes
+                                                ? rows
+                                                      .map((row) => row.label)
+                                                      .join(', ')
+                                                : null,
+                                        ],
+                                        ['Satuan', unit],
+                                        [
+                                            'Minimal order',
+                                            `${minQty} ${unit.toLowerCase()}`,
+                                        ],
+                                    ]
+                                        .filter(
+                                            (
+                                                entry,
+                                            ): entry is [string, string] =>
+                                                Boolean(entry[1]),
+                                        )
+                                        .map(([label, value], index, list) => (
+                                            <div
+                                                key={label}
+                                                className={cn(
+                                                    'grid grid-cols-[130px_minmax(0,1fr)] border-t py-3',
+                                                    index === 0
+                                                        ? 'border-ink'
+                                                        : 'border-line',
+                                                    index === list.length - 1 &&
+                                                        'border-line border-b',
+                                                )}
+                                            >
+                                                <dt className="text-muted">
+                                                    {label}
+                                                </dt>
+                                                <dd className="font-semibold">
+                                                    {value}
+                                                </dd>
+                                            </div>
+                                        ))}
+                                </dl>
+                                {product.features?.length > 0 && (
+                                    <ul className="mt-6 space-y-3 text-[15px]">
+                                        {product.features.map(
+                                            (feature, index) => (
+                                                <li key={feature}>
+                                                    <strong className="block">
+                                                        {feature}
+                                                    </strong>
+                                                    {product
+                                                        .featureDescriptions?.[
+                                                        index
+                                                    ] && (
+                                                        <span className="text-ink-soft">
+                                                            {
+                                                                product
+                                                                    .featureDescriptions[
+                                                                    index
+                                                                ]
+                                                            }
+                                                        </span>
+                                                    )}
+                                                </li>
+                                            ),
+                                        )}
+                                    </ul>
+                                )}
+                            </div>
+                            <div>
+                                <h2 className="heading-tight text-2xl">
+                                    Panduan ukuran
+                                </h2>
+                                {product.sizeGuide &&
+                                product.sizeGuide.rows.length > 0 ? (
+                                    <div className="mt-3.5 overflow-x-auto">
+                                        <table className="border-ink w-full border-collapse border-t text-[15px] tabular-nums">
+                                            <thead>
+                                                <tr className="text-muted text-left text-[13px]">
+                                                    <th className="border-line border-b p-3 pl-0 font-semibold">
+                                                        Ukuran
+                                                    </th>
+                                                    {product.sizeGuide.columns.map(
+                                                        (column) => (
+                                                            <th
+                                                                key={column}
+                                                                className="border-line border-b p-3 font-semibold"
+                                                            >
+                                                                {column}
+                                                            </th>
+                                                        ),
+                                                    )}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {product.sizeGuide.rows.map(
+                                                    (row) => (
+                                                        <tr key={row.label}>
+                                                            <td className="border-line border-b p-3 pl-0 font-extrabold">
+                                                                {row.label}
+                                                            </td>
+                                                            {row.values.map(
+                                                                (
+                                                                    value,
+                                                                    index,
+                                                                ) => (
+                                                                    <td
+                                                                        key={`${row.label}-${index}`}
+                                                                        className="border-line border-b p-3"
+                                                                    >
+                                                                        {value}
+                                                                    </td>
+                                                                ),
+                                                            )}
+                                                        </tr>
+                                                    ),
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                ) : (
+                                    <p className="bg-paper text-ink-soft mt-3.5 rounded-xl p-4 text-[15px] leading-relaxed">
+                                        Panduan ukuran belum diisi untuk artikel
+                                        ini. Tanyakan ukuran ke admin lewat
+                                        WhatsApp.
+                                    </p>
+                                )}
+                            </div>
+                        </section>
+                    </div>
+
+                    {/* Ringkasan menempel (desktop) */}
+                    <aside className="border-line sticky top-[100px] hidden flex-col gap-[18px] rounded-[18px] border p-7 lg:flex">
+                        <h2 className="heading-tight text-[22px]">
+                            Ringkasan pesanan
+                        </h2>
+                        {summary}
+                        <button
+                            type="button"
+                            onClick={handleAdd}
+                            disabled={picked.length === 0}
+                            className={cn(btn.ink, 'h-14 text-base')}
+                        >
+                            <ShoppingBag
+                                className="size-5"
+                                aria-hidden="true"
+                            />
+                            Tambah ke keranjang
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleOrder}
+                            disabled={picked.length === 0}
+                            className={cn(btn.wa, 'h-14 text-base')}
+                        >
+                            <MessageCircle
+                                className="size-5"
+                                aria-hidden="true"
+                            />
+                            Pesan via WhatsApp
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleWishlist}
+                            aria-pressed={wishlisted}
+                            className={cn(
+                                'flex h-12 items-center justify-center gap-2 text-[15px] font-semibold',
+                                wishlisted ? 'text-brand-ink' : 'text-ink',
+                            )}
+                        >
+                            <Heart
+                                className={cn(
+                                    'size-5',
+                                    wishlisted && 'fill-current',
+                                )}
+                                aria-hidden="true"
+                            />
+                            {wishlisted
+                                ? 'Tersimpan di wishlist'
+                                : 'Simpan ke wishlist'}
+                        </button>
+                        <p className="text-muted text-[13px] leading-normal">
+                            Tiap ukuran masuk keranjang sebagai baris sendiri.
+                            Stok dikonfirmasi admin lewat WhatsApp.{' '}
+                            <a
+                                href={whatsapp.link(askText)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-ink font-semibold underline"
+                            >
+                                Tanya admin
+                            </a>
                         </p>
-                    </motion.div>
+                    </aside>
                 </div>
-            )}
+
+                {related.length > 0 && (
+                    <section className="mt-20 md:mt-28">
+                        <div className="border-ink flex items-end justify-between gap-6 border-b pb-5">
+                            <h2 className="heading-tight text-[28px] md:text-4xl">
+                                Dari rak yang sama
+                            </h2>
+                            {product.category && (
+                                <Link
+                                    href={categoryHref}
+                                    className="hover:text-brand-hover inline-flex h-11 items-center gap-1.5 font-bold max-sm:text-sm"
+                                >
+                                    <span className="max-sm:hidden">Semua</span>{' '}
+                                    {product.category.name}
+                                    <ChevronRight
+                                        className="size-[18px]"
+                                        aria-hidden="true"
+                                    />
+                                </Link>
+                            )}
+                        </div>
+                        <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-8 md:grid-cols-4 md:gap-7">
+                            {related.map((item) => (
+                                <ProductCard key={item.id} product={item} />
+                            ))}
+                        </div>
+                    </section>
+                )}
+            </div>
+
+            {/* Bar aksi menempel (mobile) */}
+            <div className="border-line fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t bg-white px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
+                <button
+                    type="button"
+                    onClick={handleWishlist}
+                    aria-pressed={wishlisted}
+                    aria-label={
+                        wishlisted
+                            ? 'Hapus dari wishlist'
+                            : 'Simpan ke wishlist'
+                    }
+                    className={cn(
+                        'border-line-strong flex size-[52px] flex-none items-center justify-center rounded-xl border',
+                        wishlisted && 'text-brand-ink',
+                    )}
+                >
+                    <Heart
+                        className={cn('size-5', wishlisted && 'fill-current')}
+                        aria-hidden="true"
+                    />
+                </button>
+                <button
+                    type="button"
+                    onClick={handleAdd}
+                    disabled={picked.length === 0}
+                    className={cn(
+                        btn.ink,
+                        'h-[52px] flex-1 px-3 text-[15px] tabular-nums',
+                    )}
+                >
+                    {picked.length > 0
+                        ? `Tambah · ${formatRupiah(total)}`
+                        : 'Tambah'}
+                </button>
+                <button
+                    type="button"
+                    onClick={handleOrder}
+                    disabled={picked.length === 0}
+                    aria-label="Pesan via WhatsApp"
+                    className={cn(btn.wa, 'size-[52px] flex-none')}
+                >
+                    <MessageCircle className="size-5" aria-hidden="true" />
+                </button>
+            </div>
+
+            <ImageLightbox
+                src={lightbox}
+                alt={product.name}
+                isOpen={lightbox !== null}
+                onClose={() => setLightbox(null)}
+            />
         </PublicLayout>
     );
 }

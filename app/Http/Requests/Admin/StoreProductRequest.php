@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 final class StoreProductRequest extends FormRequest
 {
@@ -26,6 +28,7 @@ final class StoreProductRequest extends FormRequest
             'min_order' => ['nullable', 'string', 'max:100'],
             'min_order_qty' => ['nullable', 'integer', 'min:1'],
             'badge' => ['nullable', 'string', 'max:100'],
+            'highlight_badge' => ['nullable', 'string', Rule::in(Product::HIGHLIGHT_BADGES)],
             'is_new' => ['nullable', 'boolean'],
             'is_best_seller' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],

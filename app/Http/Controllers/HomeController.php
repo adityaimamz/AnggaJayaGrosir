@@ -24,21 +24,23 @@ final class HomeController extends Controller
         $brand = trim((string) $request->query('brand', ''));
         $sort = trim((string) $request->query('sort', 'newest'));
 
+        $like = '%'.addcslashes($search, '\\%_').'%';
+
         $products = Product::query()
             ->where('is_active', true)
             ->with('category:id,name,slug')
-            ->when($search !== '', static function ($query) use ($search): void {
-                $query->where(static function ($subQuery) use ($search): void {
-                    $subQuery->where('name', 'like', "%{$search}%")
-                        ->orWhere('slug', 'like', "%{$search}%")
-                        ->orWhereHas('category', static fn ($categoryQuery) => $categoryQuery->where('name', 'like', "%{$search}%"));
+            ->when($search !== '', static function ($query) use ($like): void {
+                $query->where(static function ($subQuery) use ($like): void {
+                    $subQuery->where('name', 'like', $like)
+                        ->orWhere('slug', 'like', $like)
+                        ->orWhereHas('category', static fn ($categoryQuery) => $categoryQuery->where('name', 'like', $like));
                 });
             })
             ->when($category !== '', static fn ($query) => $query->whereHas('category', static fn ($categoryQuery) => $categoryQuery->where('slug', $category)))
             ->when($brand !== '', static fn ($query) => $query->whereHas('brand', static fn ($brandQuery) => $brandQuery->where('kode', $brand)))
             ->when($sort === 'best_seller', static fn ($query) => $query->where('is_best_seller', true)->latest())
             ->when($sort === 'newest', static fn ($query) => $query->latest())
-            ->when(!in_array($sort, ['newest', 'best_seller']), static fn ($query) => $query->latest())
+            ->when(! in_array($sort, ['newest', 'best_seller']), static fn ($query) => $query->latest())
             ->paginate(16)
             ->withQueryString();
 
@@ -63,11 +65,13 @@ final class HomeController extends Controller
             ->orderBy('id', 'desc')
             ->get(['id', 'image_path']);
 
-        return Inertia::render('PublicHome', [
+        return Inertia::render('Catalog', [
             'banners' => $banners,
             'products' => PaginatedData::fromLengthAwarePaginator($products)->toArray(),
             'categories' => $categories,
             'brands' => $brands,
+            // Angka nyata untuk judul katalog (semua artikel aktif, tanpa filter).
+            'totalProducts' => Product::query()->where('is_active', true)->count(),
             'filters' => [
                 'search' => $search,
                 'category' => $category,

@@ -2,7 +2,35 @@
 
 @theme {
   --font-headline: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Revamp (Arah A2). Token lama di bawah tetap dipakai halaman admin. */
+  --color-brand: #d42d00;
+  --color-brand-hover: #b82700;
+  --color-brand-soft: #fff1ec;
+  --color-brand-ink: #9a2100;
+  --color-accent: #fdb852;
+  --color-ink: #0f172a;
+  --color-ink-soft: #334155;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-paper: #f5f4f1;
+  --color-tile: #f1f0ee;
+  --color-wa: #15803d;
+  --color-wa-hover: #166534;
+
+  --animate-marquee: aj-marquee 40s linear infinite;
+
+  @keyframes aj-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 
   --color-primary: #b22300;
   --color-secondary: #835500;
@@ -32,6 +60,31 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
   }
+
+  :where(a, button, input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
+
+/* Lebar konten toko: 1240px + 24px padding (board A2 ".w"). */
+@utility page-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1240px;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* Judul board A2 (".hd"). */
+@utility heading-tight {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.06;
 }
 
 @layer utilities {
@@ -60,3 +113,8 @@
   direction: ltr;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}

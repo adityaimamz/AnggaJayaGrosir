@@ -143,6 +143,10 @@ final class ProductManagementController extends Controller
             'features' => $validated['features'] ?? [],
             'feature_descriptions' => $validated['feature_descriptions'] ?? [],
             'size_guide' => $validated['size_guide'] ?? null,
+            // Form admin lama belum mengirim field ini: jangan timpa nilai yang sudah ada.
+            ...(array_key_exists('highlight_badge', $validated)
+                ? ['highlight_badge' => $validated['highlight_badge'] ?: null]
+                : []),
         ];
     }
 
@@ -213,8 +217,8 @@ final class ProductManagementController extends Controller
 
         $base = route('admin.products.index');
 
-        return !empty($params)
-            ? $base . '?' . http_build_query($params)
+        return ! empty($params)
+            ? $base.'?'.http_build_query($params)
             : $base;
     }
 }

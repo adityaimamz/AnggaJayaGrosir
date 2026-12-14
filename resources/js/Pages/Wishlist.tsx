@@ -1,143 +1,280 @@
+import Breadcrumb from '@/Components/store/Breadcrumb';
+import ConfirmDialog from '@/Components/ui/confirm-dialog';
+import { useWishlistItems } from '@/hooks/useStoredList';
 import PublicLayout from '@/Layouts/PublicLayout';
-import { WishlistItem } from '@/types/domain';
-import { Link } from '@inertiajs/react';
-import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { formatRupiah } from '@/lib/format';
+import { writeWishlist } from '@/lib/storage';
+import { btn } from '@/lib/ui';
+import { cn } from '@/lib/utils';
+import type { WishlistItem } from '@/types/domain';
+import { Head, Link } from '@inertiajs/react';
+import { Plus, Trash2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 
-function readWishlistItems(): WishlistItem[] {
-    const saved = localStorage.getItem('wishlist_items');
+const COLUMNS = 4;
 
-    return saved ? (JSON.parse(saved) as WishlistItem[]) : [];
-}
-
-function formatPriceRange(item: WishlistItem): string {
-    const minPrice = Number(item.minPrice);
-    const maxPrice = Number(item.maxPrice);
-
-    if (minPrice === maxPrice) {
-        return `Rp ${minPrice.toLocaleString('id-ID')}`;
-    }
-
-    return `Rp ${minPrice.toLocaleString('id-ID')} - Rp ${maxPrice.toLocaleString('id-ID')}`;
-}
+/** Satu kolom per artikel; baris = atribut yang dibandingkan. */
+const ROWS: { label: string; render: (item: WishlistItem) => ReactNode }[] = [
+    { label: 'Kategori', render: (item) => item.categoryName || '–' },
+    { label: 'Kemasan', render: (item) => item.unitLabel ?? '–' },
+    {
+        label: 'Harga',
+        render: (item) => (
+            <strong className="font-extrabold tabular-nums">
+                {formatRupiah(item.minPrice)}
+                {item.unitLabel && (
+                    <span className="text-muted font-normal">
+                        {' '}
+                        / {item.unitLabel}
+                    </span>
+                )}
+            </strong>
+        ),
+    },
+    {
+        label: 'Ukuran',
+        render: (item) =>
+            item.sizes && item.sizes.length > 0 ? item.sizes.join(', ') : '–',
+    },
+];
 
 export default function Wishlist() {
-    const [items, setItems] = useState<WishlistItem[]>(readWishlistItems);
+    const items = useWishlistItems();
+    const [removeTarget, setRemoveTarget] = useState<WishlistItem | null>(null);
+    const slots = Math.max(0, COLUMNS - items.length);
+    const columnCount = items.length + slots;
 
-    useEffect(() => {
-        localStorage.setItem('wishlist_items', JSON.stringify(items));
-        globalThis.dispatchEvent(new Event('wishlist:updated'));
-    }, [items]);
+    const remove = () => {
+        if (!removeTarget) return;
+        writeWishlist(items.filter((item) => item.id !== removeTarget.id));
+        setRemoveTarget(null);
+    };
 
-    const removeItem = (id: number) => {
-        setItems((currentItems) =>
-            currentItems.filter((item) => item.id !== id),
-        );
+    const grid = {
+        gridTemplateColumns: `140px repeat(${columnCount}, minmax(180px, 1fr))`,
     };
 
     return (
         <PublicLayout>
-            <div className="mx-auto max-w-7xl px-6 pt-28 pb-20 md:px-12 lg:px-24">
-                <motion.header
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="mb-10"
-                >
-                    <div className="bg-primary/10 text-primary mb-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold">
-                        <Heart className="h-4 w-4 fill-current" />
-                        Wishlist
+            <Head title="Wishlist" />
+            <div className="page-wrap pt-8 pb-20 md:pt-12 md:pb-28">
+                <Breadcrumb
+                    items={[
+                        { label: 'Home', href: '/' },
+                        { label: 'Wishlist' },
+                    ]}
+                />
+                <div className="border-ink mt-3 flex flex-wrap items-end justify-between gap-4 border-b pb-6 md:pb-8">
+                    <div>
+                        <h1 className="heading-tight text-[40px] md:text-6xl">
+                            Bandingkan sebelum kulak
+                        </h1>
+                        <p className="text-ink-soft mt-3.5 max-w-[640px] text-[17px] leading-relaxed md:text-lg">
+                            Artikel yang Anda simpan, berdampingan. Tersimpan di
+                            perangkat ini, tanpa akun.
+                        </p>
                     </div>
-                    <h1 className="font-headline text-on-surface mb-3 text-4xl font-extrabold tracking-tight md:text-5xl">
-                        Produk Favorit Anda
-                    </h1>
-                    <p className="text-on-surface-variant text-lg font-medium">
-                        Anda menyimpan {items.length} produk untuk dilihat lagi.
-                    </p>
-                </motion.header>
+                    {items.length > 0 && (
+                        <span className="text-muted text-[15px] tabular-nums">
+                            {items.length} artikel tersimpan
+                        </span>
+                    )}
+                </div>
 
-                {items.length > 0 ? (
-                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        <AnimatePresence>
-                            {items.map((item, idx) => (
-                                <motion.article
-                                    key={item.id}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, scale: 0.95 }}
-                                    transition={{ delay: idx * 0.04 }}
-                                    className="bg-surface-container-lowest group overflow-hidden rounded-3xl border border-black/5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                                >
-                                    <Link
-                                        href={`/product/${item.slug}`}
-                                        className="bg-surface-container relative block aspect-square overflow-hidden"
+                {items.length === 0 ? (
+                    <div className="border-line grid items-center gap-6 border-b py-12 md:grid-cols-[minmax(0,1fr)_auto] md:py-14">
+                        <div>
+                            <h2 className="heading-tight text-[26px] md:text-[30px]">
+                                Wishlist masih kosong
+                            </h2>
+                            <p className="text-ink-soft mt-2.5 text-[17px] leading-relaxed">
+                                Tekan &ldquo;Simpan ke wishlist&rdquo; di
+                                halaman produk untuk membandingkan artikel di
+                                sini.
+                            </p>
+                        </div>
+                        <Link
+                            href="/products"
+                            className={cn(btn.brand, 'h-[54px] px-6')}
+                        >
+                            Lihat katalog
+                        </Link>
+                    </div>
+                ) : (
+                    <>
+                        <p className="text-muted mt-4 text-sm md:hidden">
+                            Geser tabel ke samping untuk melihat semua kolom.
+                        </p>
+                        <div className="hide-scrollbar -mx-5 mt-4 overflow-x-auto px-5 md:mx-0 md:mt-8 md:px-0">
+                            <div
+                                role="table"
+                                aria-label="Bandingkan artikel"
+                                className="grid min-w-max gap-x-6 md:min-w-0"
+                                style={grid}
+                            >
+                                <div role="row" className="contents">
+                                    <span
+                                        role="columnheader"
+                                        className="sr-only"
                                     >
-                                        <img
-                                            alt={item.name}
-                                            className="h-full w-full object-cover mix-blend-multiply transition-transform duration-500 group-hover:scale-105"
-                                            src={item.image ?? ''}
-                                            referrerPolicy="no-referrer"
-                                        />
-                                    </Link>
-                                    <div className="p-5">
-                                        <p className="text-on-surface-variant/70 mb-2 text-[11px] font-semibold tracking-wider uppercase">
-                                            {item.categoryName}
-                                        </p>
-                                        <h2 className="font-headline text-on-surface group-hover:text-primary mb-3 text-lg font-bold transition-colors">
+                                        Atribut
+                                    </span>
+                                    {items.map((item) => (
+                                        <div
+                                            role="columnheader"
+                                            key={item.id}
+                                            className="flex flex-col gap-3 pb-4"
+                                        >
                                             <Link
                                                 href={`/product/${item.slug}`}
+                                                className="group flex flex-col gap-3"
                                             >
-                                                {item.name}
+                                                <div className="bg-tile aspect-square overflow-hidden rounded-[14px]">
+                                                    {item.image && (
+                                                        <img
+                                                            src={item.image}
+                                                            alt=""
+                                                            loading="lazy"
+                                                            className="size-full object-cover transition-transform duration-[350ms] group-hover:scale-[1.03]"
+                                                        />
+                                                    )}
+                                                </div>
+                                                <span className="group-hover:text-brand-hover text-[17px] leading-snug font-bold">
+                                                    {item.name}
+                                                </span>
                                             </Link>
-                                        </h2>
-                                        <p className="text-primary mb-5 text-base font-black">
-                                            {formatPriceRange(item)}
-                                        </p>
-                                        <div className="flex items-center gap-2">
+                                        </div>
+                                    ))}
+                                    {Array.from(
+                                        { length: slots },
+                                        (_, index) => (
+                                            <div
+                                                role="columnheader"
+                                                key={`slot-${index}`}
+                                                className="pb-4"
+                                            >
+                                                <Link
+                                                    href="/products"
+                                                    className="border-line-strong text-muted hover:border-ink hover:text-ink flex aspect-square flex-col items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-dashed text-sm font-semibold"
+                                                >
+                                                    <Plus
+                                                        className="size-6"
+                                                        aria-hidden="true"
+                                                    />
+                                                    Tambah dari katalog
+                                                </Link>
+                                            </div>
+                                        ),
+                                    )}
+                                </div>
+                                {ROWS.map((row) => (
+                                    <div
+                                        role="row"
+                                        key={row.label}
+                                        className="contents"
+                                    >
+                                        <span
+                                            role="rowheader"
+                                            className="border-line text-muted border-t py-4 text-sm"
+                                        >
+                                            {row.label}
+                                        </span>
+                                        {items.map((item) => (
+                                            <span
+                                                role="cell"
+                                                key={item.id}
+                                                className="border-line border-t py-4 text-base"
+                                            >
+                                                {row.render(item)}
+                                            </span>
+                                        ))}
+                                        {Array.from(
+                                            { length: slots },
+                                            (_, index) => (
+                                                <span
+                                                    role="cell"
+                                                    key={`slot-${index}`}
+                                                    className="border-line border-t"
+                                                />
+                                            ),
+                                        )}
+                                    </div>
+                                ))}
+                                <div role="row" className="contents">
+                                    <span
+                                        role="rowheader"
+                                        className="border-ink border-t py-4"
+                                    >
+                                        <span className="sr-only">Aksi</span>
+                                    </span>
+                                    {items.map((item) => (
+                                        <span
+                                            role="cell"
+                                            key={item.id}
+                                            className="border-ink flex flex-wrap gap-2 border-t py-4"
+                                        >
                                             <Link
                                                 href={`/product/${item.slug}`}
-                                                className="bg-primary inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white transition-all hover:brightness-110"
+                                                className={cn(
+                                                    btn.ink,
+                                                    'h-11 px-4 text-[15px]',
+                                                )}
                                             >
-                                                <ShoppingBag className="h-4 w-4" />
-                                                Lihat Produk
+                                                Pilih ukuran
                                             </Link>
                                             <button
                                                 type="button"
                                                 onClick={() =>
-                                                    removeItem(item.id)
+                                                    setRemoveTarget(item)
                                                 }
-                                                className="text-on-surface-variant hover:border-primary hover:text-primary flex h-11 w-11 items-center justify-center rounded-xl border border-black/10 transition-colors"
                                                 aria-label={`Hapus ${item.name} dari wishlist`}
+                                                className={cn(
+                                                    btn.outline,
+                                                    'size-11',
+                                                )}
                                             >
-                                                <Trash2 className="h-4 w-4" />
+                                                <Trash2
+                                                    className="size-[18px]"
+                                                    aria-hidden="true"
+                                                />
                                             </button>
-                                        </div>
-                                    </div>
-                                </motion.article>
-                            ))}
-                        </AnimatePresence>
-                    </div>
-                ) : (
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.4, type: 'spring' }}
-                        className="bg-surface-container-low rounded-3xl px-6 py-20 text-center"
-                    >
-                        <Heart className="text-primary mx-auto mb-5 h-12 w-12" />
-                        <p className="text-on-surface-variant mb-6 text-2xl font-bold">
-                            Wishlist Anda masih kosong
+                                        </span>
+                                    ))}
+                                    {Array.from(
+                                        { length: slots },
+                                        (_, index) => (
+                                            <span
+                                                role="cell"
+                                                key={`slot-${index}`}
+                                                className="border-ink border-t"
+                                            />
+                                        ),
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                        <p className="text-muted mt-6 text-sm">
+                            Harga yang tampil adalah harga termurah per kemasan.
+                            Harga tiap ukuran ada di halaman produk.
                         </p>
-                        <Link
-                            href="/"
-                            className="bg-primary inline-flex items-center justify-center rounded-xl px-8 py-4 font-bold text-white transition-all hover:brightness-110"
-                        >
-                            Cari Produk Favorit
-                        </Link>
-                    </motion.div>
+                    </>
                 )}
             </div>
+
+            <ConfirmDialog
+                open={removeTarget !== null}
+                title="Hapus dari wishlist?"
+                description={
+                    removeTarget
+                        ? `${removeTarget.name} akan dihapus dari wishlist.`
+                        : undefined
+                }
+                confirmLabel="Hapus"
+                cancelLabel="Batal"
+                danger
+                onCancel={() => setRemoveTarget(null)}
+                onConfirm={remove}
+            />
         </PublicLayout>
     );
 }
