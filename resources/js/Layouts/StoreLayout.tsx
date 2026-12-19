@@ -35,7 +35,6 @@ const PAGES_WITH_BRANCHES = ['Store/About', 'Store/Contact'];
 
 function InfoBar() {
     const site = useSite();
-    const [still, setStill] = useState(false);
     const items = site.announcement.enabled
         ? site.announcement.items.filter(Boolean)
         : [];
@@ -44,10 +43,7 @@ function InfoBar() {
     return (
         <div className="info">
             <div className="wrap">
-                <span
-                    className={`ticker${still ? 'still' : ''}`}
-                    onClick={() => setStill((value) => !value)}
-                >
+                <span className="ticker">
                     <span>{text}</span>
                     <span>{text}</span>
                 </span>

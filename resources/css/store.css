@@ -4504,3 +4504,12 @@ footer :focus-visible {
 .line .quantity span {
     white-space: nowrap;
 }
+
+/* Running text pengumuman: non-interaktif (tidak bisa diklik/dijeda) */
+.info .ticker {
+    cursor: default;
+    user-select: none;
+}
+.ticker:hover span {
+    animation-play-state: running;
+}

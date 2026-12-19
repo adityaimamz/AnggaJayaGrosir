@@ -198,22 +198,22 @@ async function downloadInvoice(
     link.click();
 }
 
-function whatsappText(
-    items: CartItem[],
-    shipping: Shipping,
-    order: CreatedOrder,
-) {
+/** Pesan WA sesuai format lama (tanpa daftar item agar tetap rapi saat pesanan banyak). */
+function whatsappText(shipping: Shipping, order: CreatedOrder) {
     return [
-        `Halo Admin Angga Jaya, saya ingin memesan (${order.orderCode}).`,
-        ...items.map((item) => {
-            const size = sizeOf(item);
-            return `• ${item.name}${size ? ` (${size})` : ''} × ${formatQtyUnit(item.quantity, item.pack)}`;
-        }),
-        'Total sementara ' + formatRupiah(order.totalAmount),
-        'Penerima ' + shipping.recipient.trim(),
-        'Alamat ' + shipping.address.trim(),
-        'Ekspedisi ' + shipping.courier.trim(),
-        'Mohon konfirmasi stok dan ongkirnya. Invoice saya lampirkan.',
+        'Halo Admin Angga Jaya, saya mau pesan.',
+        `Kode Pesanan: ${order.orderCode}`,
+        `Nama: ${shipping.recipient.trim()}`,
+        `Alamat: ${shipping.address.trim()}`,
+        `Ekspedisi: ${shipping.courier.trim()}`,
+        `Total: ${formatRupiah(order.totalAmount)}`,
+        '',
+        'Tunggu saya lampirkan notanya terlebih dahulu.',
+        '',
+        '[PERHATIAN]',
+        '- Website tidak menunjukan ketersediaan stok di toko kami',
+        '- Apabila stok produk kosong maka tidak akan masuk ke dalam nota',
+        '- Admin akan konfirmasi jika barang yang anda inginkan sedang kosong',
     ].join('\n');
 }
 
@@ -499,13 +499,7 @@ export default function Checkout() {
                                 rel="noopener noreferrer"
                                 href={
                                     downloaded
-                                        ? wa.link(
-                                              whatsappText(
-                                                  items,
-                                                  shipping,
-                                                  order,
-                                              ),
-                                          )
+                                        ? wa.link(whatsappText(shipping, order))
                                         : undefined
                                 }
                                 onClick={() => {
