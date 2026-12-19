@@ -48,7 +48,7 @@ export default function AdminDashboard(props: Readonly<AdminDashboardProps>) {
         <AdminLayout>
             <header className="flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
-                    <h1 className="font-headline text-on-surface text-3xl font-black">
+                    <h1 className="font-headline text-on-surface text-3xl font-extrabold">
                         Admin Dashboard
                     </h1>
                     <p className="text-on-surface-variant text-sm">
@@ -72,7 +72,7 @@ export default function AdminDashboard(props: Readonly<AdminDashboardProps>) {
                     <p className="text-on-surface-variant text-xs font-semibold tracking-wider uppercase">
                         Total Produk
                     </p>
-                    <p className="font-headline text-on-surface mt-1 text-2xl font-black">
+                    <p className="font-headline text-on-surface mt-1 text-2xl font-extrabold">
                         {numberFormatter.format(stats.totalProducts)}
                     </p>
                 </article>
@@ -84,7 +84,7 @@ export default function AdminDashboard(props: Readonly<AdminDashboardProps>) {
                     <p className="text-on-surface-variant text-xs font-semibold tracking-wider uppercase">
                         Total Kategori
                     </p>
-                    <p className="font-headline text-on-surface mt-1 text-2xl font-black">
+                    <p className="font-headline text-on-surface mt-1 text-2xl font-extrabold">
                         {numberFormatter.format(stats.totalCategories)}
                     </p>
                 </article>
@@ -96,19 +96,19 @@ export default function AdminDashboard(props: Readonly<AdminDashboardProps>) {
                     <p className="text-on-surface-variant text-xs font-semibold tracking-wider uppercase">
                         Produk Stok Rendah
                     </p>
-                    <p className="font-headline text-on-surface mt-1 text-2xl font-black">
+                    <p className="font-headline text-on-surface mt-1 text-2xl font-extrabold">
                         {numberFormatter.format(stats.lowStockProducts)}
                     </p>
                 </article>
 
-                <article className="rounded-2xl border border-black/5 bg-[#313030] p-5 text-white">
+                <article className="rounded-2xl border border-black/5 bg-[#132e27] p-5 text-white">
                     <div className="mb-3 inline-flex rounded-xl bg-white/10 p-3">
                         <Banknote className="h-5 w-5" />
                     </div>
                     <p className="text-xs font-semibold tracking-wider text-white/70 uppercase">
                         Estimasi Nilai Stok
                     </p>
-                    <p className="font-headline mt-1 text-xl font-black">
+                    <p className="font-headline mt-1 text-xl font-extrabold">
                         {currencyFormatter.format(stats.stockValue)}
                     </p>
                 </article>
@@ -117,7 +117,7 @@ export default function AdminDashboard(props: Readonly<AdminDashboardProps>) {
             <section className="bg-surface-container-lowest rounded-2xl border border-black/5 p-5 md:p-6">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 className="font-headline text-on-surface text-xl font-black">
+                        <h2 className="font-headline text-on-surface text-xl font-extrabold">
                             Insight Operasional
                         </h2>
                         <p className="text-on-surface-variant text-sm">

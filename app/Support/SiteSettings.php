@@ -21,7 +21,7 @@ final class SiteSettings
     /** Grup yang memiliki gambar opsional (kunci `image_path`). */
     public const IMAGE_GROUPS = ['hero', 'about'];
 
-    private const CACHE_KEY = 'site_settings.v1';
+    private const CACHE_KEY = 'site_settings.v2';
 
     public function __construct(
         private readonly CacheRepository $cache,

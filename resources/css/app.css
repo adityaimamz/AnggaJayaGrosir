@@ -1,120 +1,60 @@
 @import "tailwindcss";
 
+/*
+ * Tema admin (dan halaman login). Toko memakai resources/css/store.css.
+ * Warna dan huruf mengikuti desain toko: pine #10483c, ink #132e27,
+ * text #53615a, line #e3e7e2, mint #edf5ef, honey #ffbf50, Plus Jakarta Sans.
+ * Nama token lama (primary, surface-*, on-surface*) dipertahankan agar semua
+ * halaman admin ikut berganti warna tanpa mengubah kelasnya.
+ */
+@font-face {
+  font-family: Jakarta;
+  src: url(../store/fonts/jakarta.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 @theme {
-  --font-headline: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: Jakarta, Arial, sans-serif;
+  --font-body: Jakarta, Arial, sans-serif;
+  --font-sans: Jakarta, Arial, sans-serif;
 
-  /* Revamp (Arah A2). Token lama di bawah tetap dipakai halaman admin. */
-  --color-brand: #d42d00;
-  --color-brand-hover: #b82700;
-  --color-brand-soft: #fff1ec;
-  --color-brand-ink: #9a2100;
-  --color-accent: #fdb852;
-  --color-ink: #0f172a;
-  --color-ink-soft: #334155;
-  --color-muted: #64748b;
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
-  --color-paper: #f5f4f1;
-  --color-tile: #f1f0ee;
-  --color-wa: #15803d;
-  --color-wa-hover: #166534;
+  --color-primary: #10483c;
+  --color-primary-hover: #1e6451;
+  --color-secondary: #8a5a12;
+  --color-tertiary: #1e6451;
+  --color-honey: #ffbf50;
 
-  --animate-marquee: aj-marquee 40s linear infinite;
-
-  @keyframes aj-marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  --color-primary: #b22300;
-  --color-secondary: #835500;
-  --color-tertiary: #006b11;
-  --color-surface: #fcf9f8;
-  
+  --color-surface: #f7f8f5;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f6f3f2;
-  --color-surface-container: #f0edec;
-  --color-surface-container-high: #ebe7e7;
-  --color-surface-container-highest: #e5e2e1;
-  
-  --color-on-surface: #1c1b1b;
-  --color-on-surface-variant: #5d4039;
-  
-  --color-primary-fixed: #ffdad2;
-  --color-on-primary-fixed: #3d0600;
-  --color-secondary-fixed: #ffddb4;
-  --color-on-secondary-fixed: #291800;
+  --color-surface-container-low: #f6f7f4;
+  --color-surface-container: #edf1ec;
+  --color-surface-container-high: #e6ebe5;
+  --color-surface-container-highest: #e3e7e2;
+
+  --color-on-surface: #132e27;
+  --color-on-surface-variant: #53615a;
+
+  --color-primary-fixed: #edf5ef;
+  --color-on-primary-fixed: #10483c;
+  --color-secondary-fixed: #ffe1a5;
+  --color-on-secondary-fixed: #583b0e;
 }
 
 @layer base {
   body {
     @apply bg-surface text-on-surface font-body;
+    font-weight: 500;
+    accent-color: #10483c;
   }
-  
+
   h1, h2, h3, h4, h5, h6 {
     @apply font-headline;
+    letter-spacing: -0.036em;
   }
 
   :where(a, button, input, select, textarea, summary):focus-visible {
-    outline: 2px solid var(--color-brand);
-    outline-offset: 2px;
-  }
-}
-
-/* Lebar konten toko: 1240px + 24px padding (board A2 ".w"). */
-@utility page-wrap {
-  margin-inline: auto;
-  width: 100%;
-  max-width: 1240px;
-  padding-inline: 1.25rem;
-  @media (width >= 48rem) {
-    padding-inline: 1.5rem;
-  }
-}
-
-/* Judul board A2 (".hd"). */
-@utility heading-tight {
-  margin: 0;
-  font-family: var(--font-headline);
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.06;
-}
-
-@layer utilities {
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-}
-
-.glass-header {
-  background: rgba(252, 249, 248, 0.8);
-  backdrop-filter: blur(20px);
-}
-
-.material-symbols-outlined {
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  display: inline-block;
-  line-height: 1;
-  text-transform: none;
-  letter-spacing: normal;
-  word-wrap: normal;
-  white-space: nowrap;
-  direction: ltr;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
-    animation: none;
+    outline: 3px solid #da8921;
+    outline-offset: 3px;
   }
 }

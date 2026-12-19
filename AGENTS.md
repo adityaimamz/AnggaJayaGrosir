@@ -26,10 +26,10 @@ Panduan lengkap bagi AI coding agent dan developer untuk memahami arsitektur, ko
 
 ### Frontend
 - **UI**: React `^18.2`, TypeScript `^5.0` (`strict: true`), `@inertiajs/react ^2.0`
-- **Styling**: Tailwind CSS `^4.2` (`@tailwindcss/vite`, konfigurasi `@theme` di `resources/css/app.css`)
+- **Styling**: storefront memakai CSS prototipe apa adanya (`resources/css/store.css`, tanpa Tailwind); admin & login memakai Tailwind CSS `^4.2` (`@tailwindcss/vite`, `@theme` di `resources/css/app.css`)
 - **Build Tool**: Vite `^6.4` + `laravel-vite-plugin ^1.0`
 - **Komponen & Animasi**: `lucide-react`, `@headlessui/react`, `@radix-ui/react-alert-dialog`, `motion` / `framer-motion ^12.38`, `sonner` (toast)
-- **Export Nota**: `html-to-image` (render DOM `InvoiceTemplate` ke PNG)
+- **Export Nota**: digambar di `<canvas>` oleh `Pages/Store/Checkout.tsx` (paket `html-to-image` kini tidak dipakai)
 - **Linting & Formatting**: ESLint `^8.57` + Prettier `^3.3` (`prettier-plugin-organize-imports`, `prettier-plugin-tailwindcss`)
 
 ### Database & Infrastruktur Lokal
@@ -77,32 +77,29 @@ database/
 └── seeders/                       # DatabaseSeeder (admin@anggajaya.com / password), CategorySeeder, ProductSeeder
 
 resources/
-├── css/app.css                    # Tailwind v4 @import & @theme design tokens
-├── views/app.blade.php            # Root Blade template (Google Fonts, @routes, @vite, @inertia)
+├── css/app.css                    # Tailwind v4 @theme untuk admin & login (palet pine)
+├── css/store.css                  # CSS prototipe storefront (verbatim) + bagian "Penyesuaian untuk toko Laravel"
+├── store/                         # Font (Jakarta, Literata), ilustrasi .webp & logo aj.png untuk storefront
+├── views/app.blade.php            # Root view admin/login
+├── views/store.blade.php          # Root view storefront
 └── js/
-    ├── app.tsx                    # Entrypoint Inertia + AppToaster (Sonner)
-    ├── Layouts/                   # PublicLayout, AdminLayout, AuthenticatedLayout, GuestLayout
+    ├── app.tsx                    # Entry admin (glob Pages/** kecuali Pages/Store/**) + AppToaster (Sonner)
+    ├── store.tsx                  # Entry storefront (hanya Pages/Store/**)
+    ├── Layouts/                   # StoreLayout (header, info bar, footer, panel), AdminLayout, GuestLayout
     ├── Pages/
-    │   ├── PublicHome.tsx         # Halaman utama & katalog
-    │   ├── ProductDetail.tsx      # Detail produk, pemilih varian, size guide, add to cart/wishlist
-    │   ├── Cart.tsx               # Keranjang belanja (localStorage)
-    │   ├── Wishlist.tsx           # Produk favorit (localStorage)
-    │   ├── Contact.tsx            # Halaman kontak (/kontak)
+    │   ├── Store/                 # Home, Catalog, Product, Checkout, Testimonials, About, Contact, NotFound, ProductNotFound
     │   ├── Auth/                  # Halaman Login (Register/Reset ada tapi route-nya dinonaktifkan)
-    │   └── Admin/                 # Dashboard, Products, Categories, Banners, WaOrders
+    │   └── Admin/                 # Dashboard, Products, Categories, Banners, WaOrders, SiteSettings, HomeCategories, BrandLogos, Testimonials, ShipmentProofs
     ├── Components/
-    │   ├── Navbar.tsx, Footer.tsx, FloatingMobileMenu.tsx
-    │   ├── CheckoutModal.tsx      # Modal checkout WA 3 langkah + download nota PNG
-    │   ├── InvoiceTemplate.tsx    # Template nota yang diekspor ke PNG oleh html-to-image
-    │   ├── ImageLightbox.tsx, AppModal.tsx
-    │   ├── admin/AdminSidebar.tsx
+    │   ├── Storefront/            # Icon, ProductCard, Photo, PanelDialog (keranjang/favorit/cari/menu), PhotoViewer, Sections, SiteParts
+    │   ├── admin/                 # AdminSidebar, CmsFormControls
     │   └── ui/                    # alert-dialog, confirm-dialog, sonner
+    ├── lib/                       # shop.ts (URL katalog, ilustrasi kategori), product.ts, storage.ts, whatsapp.ts, format.ts
     ├── types/
     │   ├── domain.ts              # Kontrak TypeScript utama (sinkron dengan Laravel Resources)
     │   └── index.d.ts             # PageProps & User
     └── utils/
-        ├── notify.ts              # Wrapper toast Sonner (Bahasa Indonesia)
-        └── productBadges.ts       # Resolver & styling badge produk (Best Seller, Produk Terbaru, manual)
+        └── notify.ts              # Wrapper toast Sonner (Bahasa Indonesia)
 
 routes/
 ├── web.php                        # Route publik & admin (/admin/*)
@@ -149,9 +146,12 @@ routes/
 ### Route Publik (`routes/web.php`)
 | Method | URI | Controller / Page | Catatan |
 |---|---|---|---|
-| `GET` | `/` dan `/products` | `HomeController@index` → `PublicHome` | Filter `search`, `category` (slug), `brand` (kode), `sort` (`newest` \| `best_seller`), paginasi 16/halaman. Hanya `is_active = true`. |
-| `GET` | `/product/{slug}` | `ProductController@show` → `ProductDetail` | Hanya `is_active = true`, `404` jika tidak aktif/tidak ada. |
-| `GET` | `/cart`, `/wishlist`, `/kontak` | Inertia render langsung (`Cart`, `Wishlist`, `Contact`) | Data keranjang & wishlist sepenuhnya dari `localStorage`. |
+| `GET` | `/` | `LandingController` → `Store/Home` | Hero, kategori, merek, produk terlaris per kategori, Cara Pesan. |
+| `GET` | `/products` | `HomeController@index` → `Store/Catalog` | `search`, `category` & `brand` (bisa banyak, dipisah koma), `sort` (`best` \| `low` \| `high`), 12/halaman. Hanya `is_active = true`. |
+| `GET` | `/product/{slug}` | `ProductController@show` → `Store/Product` | Tidak aktif/tidak ada → `Store/ProductNotFound` (404). |
+| `GET` | `/cari` | `ProductSearchController` | JSON `{ data: ProductSummary[] }` (maks. 8) untuk panel cari; `throttle:60,1`. |
+| `GET` | `/checkout`, `/tentang-kami`, `/hubungi-kami`, `/testimoni` | `Store/Checkout`, `Store/About`, `Store/Contact`, `TestimonialPageController` | Keranjang & favorit berupa panel (bukan halaman). |
+| `GET` | `/cart`, `/wishlist`, `/kontak` | redirect | `/?panel=keranjang`, `/?panel=favorit`, `/hubungi-kami` (301). |
 | `POST` | `/checkout/wa-orders` | `WhatsappCheckoutController@store` | Middleware `throttle:10,1`, return JSON `201` `{ data: { id, orderCode, totalAmount } }`. |
 
 ### Route Auth (`routes/auth.php`)
@@ -178,33 +178,32 @@ routes/
 
 ### A. Keranjang & Wishlist (`localStorage`)
 - Key `localStorage`: `cart_items` (`CartItem[]`) dan `wishlist_items` (`WishlistItem[]`).
-- Setelah mutasi, komponen wajib memancarkan custom event agar `Navbar` dan komponen lain sinkron:
+- Setelah mutasi, komponen wajib memancarkan custom event agar header toko dan panel sinkron (pakai helper di `lib/product.ts` / `lib/storage.ts`):
   - `globalThis.dispatchEvent(new Event('cart:updated'))`
   - `globalThis.dispatchEvent(new Event('wishlist:updated'))`
-- `Cart.tsx` memaksa `quantity >= minQuantity` (minimal 1).
+- Panel keranjang (`Components/Storefront/PanelDialog.tsx`) memaksa `quantity >= minQuantity` (minimal 1).
 
 ### B. Alur Checkout WhatsApp (3 Langkah)
-1. **Validasi & Penyimpanan Server-Side**: `CheckoutModal.tsx` mengirim `POST /checkout/wa-orders` dengan `{ name, address, expedition, items }`.
+1. **Validasi & Penyimpanan Server-Side**: `Pages/Store/Checkout.tsx` mengirim `POST /checkout/wa-orders` dengan `{ name, address, expedition, items }`.
    - `StoreWhatsappOrderRequest` memvalidasi `items.*.quantity >= product.min_order_qty`.
    - `WhatsappCheckoutController` **tidak mempercayai `item.price` dari client**: harga satuan dicocokkan ulang dari `Product::variants` berdasarkan label varian (`size`), dengan fallback ke `product.min_price`.
-2. **Export Nota PNG**: Komponen `InvoiceTemplate.tsx` di-render dan diekspor ke PNG menggunakan `toPng` dari `html-to-image` agar pelanggan dapat melampirkan nota.
-3. **Redirect WhatsApp**: Membuka link WA ke `import.meta.env.VITE_WHATSAPP_NUMBER` dengan pesan terformat berisi `orderCode`, nama, alamat, ekspedisi, dan disclaimer stok toko.
+2. **Nota PNG**: digambar di `<canvas>` lalu diunduh sebagai `invoice-WA-xxxxxx.png`. Pesanan yang sama dipakai ulang bila keranjang & form tidak berubah (mencegah pesanan ganda).
+3. **Redirect WhatsApp**: tombol WA baru aktif setelah nota diunduh; nomor dari CMS `site.contact.whatsappNumber` (fallback `VITE_WHATSAPP_NUMBER`). Klik mengosongkan keranjang.
 
 ### C. Optimasi & Penyimpanan Gambar
 - `App\Support\ImageOptimizer::storeOptimized()` mengonversi gambar ke format `.webp` (jika ekstensi PHP `gd` aktif), mengecilkan lebar maksimal ke `config('media.images.max_width', 1600)` dengan kualitas `config('media.images.webp_quality', 78)`, dan menyimpan di disk `config('media.disk', 'public')`.
 - Produk mendukung maksimal **5 gambar** (`jpg, jpeg, png, webp`, maks 5MB/file). Saat update produk via Inertia dengan upload file, gunakan `POST` dengan `_method: 'PUT'` dan kirim `retained_image_paths` (harus lolos regex `/^products\/.+$/`).
 
 ### D. Badge Produk
-- Selalu gunakan `resolveProductBadges()` dan `getBadgeClassName()` dari `resources/js/utils/productBadges.ts` agar konsisten menggabungkan flag otomatis (`isBestSeller`, `isNew`) dengan badge manual (dipisah `|` atau `,`) serta deduplikasi case-insensitive.
+- Storefront hanya menampilkan satu tag per kartu: `TERLARIS` atau `BARU` (dari `highlightBadge` / `isBestSeller`), sesuai prototipe.
 
 ---
 
 ## 7. Konvensi Frontend & Design System
 
-- **Tailwind CSS v4**: Tidak menggunakan `tailwind.config.js`; seluruh token warna dan font didefinisikan di `@theme` dalam `resources/css/app.css`:
-  - Font: `font-headline` (`Plus Jakarta Sans`), `font-body` (`Public Sans`).
-  - Warna utama: `primary` (`#b22300`), `secondary` (`#835500`), `tertiary` (`#006b11`).
-  - Surface hierarchy: `surface` (`#fcf9f8`), `surface-container-lowest` (`#ffffff`) hingga `surface-container-highest` (`#e5e2e1`), teks `on-surface` (`#1c1b1b`) & `on-surface-variant` (`#5d4039`).
+- **Token desain** (prototipe): pine `#10483c`, ink `#132e27`, text `#53615a`, line `#e3e7e2`, mint `#edf5ef`, honey `#ffbf50`; lebar maks 1240px; font Plus Jakarta Sans + Literata (aksen miring), di-host sendiri dari `resources/store/fonts`.
+- **Storefront**: jangan menambah Tailwind; pakai kelas/markup prototipe (`prototype/index.html`, `styles.css`) dan tulis penyesuaian hanya di bagian akhir `store.css`.
+- **Admin (Tailwind v4)**: tanpa `tailwind.config.js`; token di `@theme` `resources/css/app.css`: `primary` `#10483c` (hover `#1e6451`), `honey` `#ffbf50`, `surface` `#f7f8f5`, `on-surface` `#132e27`, `on-surface-variant` `#53615a`. Kontrol form bersama ada di `Components/admin/CmsFormControls.tsx`.
 - **Path Alias**: Gunakan `@/*` untuk impor dari `resources/js/*` (sesuai `tsconfig.json`).
 - **Notifikasi Toast**: Gunakan helper di `resources/js/utils/notify.ts` (`notifySuccess`, `notifyError`, `notifyCreated`, `notifyUpdated`, `notifyDeleted`, dll.) alih-alih memanggil `toast` mentah secara tidak konsisten.
 - **Dialog Konfirmasi**: Gunakan `@/Components/ui/confirm-dialog` / `alert-dialog` (Radix UI) untuk aksi destruktif, bukan `window.confirm()`.

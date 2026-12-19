@@ -125,7 +125,7 @@ export default function WaOrders({ orders }: WaOrdersProps) {
     return (
         <AdminLayout>
             <header className="space-y-1">
-                <h1 className="font-headline text-on-surface text-3xl font-black">
+                <h1 className="font-headline text-on-surface text-3xl font-extrabold">
                     Pesanan WhatsApp
                 </h1>
                 <p className="text-on-surface-variant text-sm">
@@ -136,7 +136,7 @@ export default function WaOrders({ orders }: WaOrdersProps) {
             <section className="bg-surface-container-lowest rounded-2xl border border-black/5 p-5 md:p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 className="font-headline text-on-surface text-xl font-black">
+                        <h2 className="font-headline text-on-surface text-xl font-extrabold">
                             Daftar Pesanan
                         </h2>
                         <p className="text-on-surface-variant text-sm">
@@ -360,9 +360,9 @@ export default function WaOrders({ orders }: WaOrdersProps) {
                             </table>
                         </div>
 
-                        <div className="flex items-center justify-between rounded-xl bg-[#313030] px-4 py-3 text-white">
+                        <div className="flex items-center justify-between rounded-xl bg-[#132e27] px-4 py-3 text-white">
                             <span className="font-semibold">Total Pesanan</span>
-                            <span className="font-headline text-lg font-black">
+                            <span className="font-headline text-lg font-extrabold">
                                 {currencyFormatter.format(activeOrder.totalAmount)}
                             </span>
                         </div>

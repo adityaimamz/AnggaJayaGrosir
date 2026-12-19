@@ -14,14 +14,14 @@ final class StorefrontPagesTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_catalog_renders_with_real_total(): void
+    public function test_catalog_renders_only_active_products(): void
     {
         Product::factory()->count(3)->create();
         Product::factory()->create(['is_active' => false]);
 
         $this->get('/products')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('Catalog')
-            ->where('totalProducts', 3)
+            ->component('Store/Catalog')
+            ->where('products.total', 3)
             ->has('products.data', 3)
             ->has('filters', fn (Assert $filters) => $filters->hasAll(['search', 'category', 'brand', 'sort']))
         );
@@ -36,7 +36,7 @@ final class StorefrontPagesTest extends TestCase
         Product::factory()->create();
 
         $this->get("/product/{$product->slug}")->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('ProductDetail')
+            ->component('Store/Product')
             ->where('product.id', $product->id)
             ->has('related', 4)
             ->where('related.0.category.id', $category->id)
@@ -51,7 +51,7 @@ final class StorefrontPagesTest extends TestCase
         Product::factory()->create();
 
         $this->get("/product/{$old->slug}")->assertNotFound()->assertInertia(fn (Assert $page) => $page
-            ->component('Errors/ProductNotFound')
+            ->component('Store/ProductNotFound')
             ->where('keyword', 'CD VENNA 501')
             ->has('suggestions', 1)
             ->where('suggestions.0.id', $sibling->id)
@@ -63,7 +63,7 @@ final class StorefrontPagesTest extends TestCase
         Product::factory()->count(6)->create();
 
         $this->get('/product/venna-501')->assertNotFound()->assertInertia(fn (Assert $page) => $page
-            ->component('Errors/ProductNotFound')
+            ->component('Store/ProductNotFound')
             ->where('keyword', 'venna 501')
             ->has('suggestions', 4)
         );
@@ -72,7 +72,7 @@ final class StorefrontPagesTest extends TestCase
     public function test_unknown_route_renders_storefront_404_with_shared_props(): void
     {
         $this->get('/halaman-yang-tidak-ada')->assertNotFound()->assertInertia(fn (Assert $page) => $page
-            ->component('Errors/NotFound')
+            ->component('Store/NotFound')
             ->has('site.contact.whatsappNumber')
             ->has('navCategories')
         );

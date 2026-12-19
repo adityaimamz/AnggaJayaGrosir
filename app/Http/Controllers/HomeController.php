@@ -5,44 +5,43 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Data\PaginatedData;
-use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ProductSummaryResource;
-use App\Models\Banner;
 use App\Models\Brand;
 use App\Models\Category;
+use App\Models\HomeCategory;
 use App\Models\Product;
+use App\Queries\StorefrontProductQuery;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
+/** Katalog /products: cari, filter kategori & merek (boleh lebih dari satu), urutkan. */
 final class HomeController extends Controller
 {
+    public const PER_PAGE = 12;
+
     public function index(Request $request): Response
     {
-        $search = trim((string) $request->query('search', ''));
-        $category = trim((string) $request->query('category', ''));
-        $brand = trim((string) $request->query('brand', ''));
-        $sort = trim((string) $request->query('sort', 'newest'));
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 100);
+        $categories = StorefrontProductQuery::list($request->query('category', ''));
+        $brands = StorefrontProductQuery::list($request->query('brand', ''));
+        $sort = StorefrontProductQuery::normalizeSort(trim((string) $request->query('sort', 'best')));
 
-        $like = '%'.addcslashes($search, '\\%_').'%';
+        $query = StorefrontProductQuery::active()
+            ->when($categories !== [], static fn ($query) => $query->whereHas(
+                'category',
+                static fn ($category) => $category->whereIn('slug', $categories),
+            ))
+            ->when($brands !== [], static fn ($query) => $query->whereHas(
+                'brand',
+                static fn ($brand) => $brand->whereIn('kode', $brands),
+            ));
 
-        $products = Product::query()
-            ->where('is_active', true)
-            ->with('category:id,name,slug')
-            ->when($search !== '', static function ($query) use ($like): void {
-                $query->where(static function ($subQuery) use ($like): void {
-                    $subQuery->where('name', 'like', $like)
-                        ->orWhere('slug', 'like', $like)
-                        ->orWhereHas('category', static fn ($categoryQuery) => $categoryQuery->where('name', 'like', $like));
-                });
-            })
-            ->when($category !== '', static fn ($query) => $query->whereHas('category', static fn ($categoryQuery) => $categoryQuery->where('slug', $category)))
-            ->when($brand !== '', static fn ($query) => $query->whereHas('brand', static fn ($brandQuery) => $brandQuery->where('kode', $brand)))
-            ->when($sort === 'best_seller', static fn ($query) => $query->where('is_best_seller', true)->latest())
-            ->when($sort === 'newest', static fn ($query) => $query->latest())
-            ->when(! in_array($sort, ['newest', 'best_seller']), static fn ($query) => $query->latest())
-            ->paginate(16)
-            ->withQueryString();
+        StorefrontProductQuery::search($query, $search);
+        StorefrontProductQuery::sort($query, $sort);
+
+        $products = $query->paginate(self::PER_PAGE)->withQueryString();
 
         $products->setCollection(
             $products->getCollection()->map(
@@ -50,34 +49,61 @@ final class HomeController extends Controller
             ),
         );
 
-        $categories = Category::query()
-            ->orderBy('name')
-            ->get(['id', 'name', 'slug'])
-            ->map(static fn (Category $category): array => CategoryResource::make($category)->resolve());
-
-        $brands = Brand::query()
-            ->orderBy('kode')
-            ->get(['id', 'kode', 'keterangan']);
-
-        $banners = Banner::query()
-            ->where('is_active', true)
-            ->orderBy('sort_order')
-            ->orderBy('id', 'desc')
-            ->get(['id', 'image_path']);
-
-        return Inertia::render('Catalog', [
-            'banners' => $banners,
+        return Inertia::render('Store/Catalog', [
             'products' => PaginatedData::fromLengthAwarePaginator($products)->toArray(),
-            'categories' => $categories,
-            'brands' => $brands,
-            // Angka nyata untuk judul katalog (semua artikel aktif, tanpa filter).
-            'totalProducts' => Product::query()->where('is_active', true)->count(),
+            'categories' => $this->categoryOptions(),
+            'brands' => Brand::query()
+                ->orderBy('kode')
+                ->get(['id', 'kode', 'keterangan'])
+                ->map(static fn (Brand $brand): array => [
+                    'id' => $brand->id,
+                    'kode' => $brand->kode,
+                    'keterangan' => $brand->keterangan,
+                ])
+                ->values()
+                ->all(),
             'filters' => [
                 'search' => $search,
-                'category' => $category,
-                'brand' => $brand,
+                'category' => $categories,
+                'brand' => $brands,
                 'sort' => $sort,
             ],
         ]);
+    }
+
+    /**
+     * Kategori untuk filter. Kategori yang dipakai di "Kategori utama" beranda
+     * tampil lebih dulu dengan judul pendeknya (mis. "CD Wanita"), sisanya urut nama.
+     *
+     * @return list<array{id: int, name: string, slug: string}>
+     */
+    private function categoryOptions(): array
+    {
+        try {
+            $titles = HomeCategory::query()
+                ->where('is_active', true)
+                ->whereNotNull('category_id')
+                ->ordered()
+                ->pluck('title', 'category_id')
+                ->all();
+        } catch (QueryException) {
+            $titles = [];
+        }
+
+        $order = array_flip(array_keys($titles));
+
+        return Category::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'slug'])
+            ->sortBy(static fn (Category $category): string => isset($order[$category->id])
+                ? sprintf('0-%03d', $order[$category->id])
+                : '1-'.mb_strtolower($category->name))
+            ->map(static fn (Category $category): array => [
+                'id' => $category->id,
+                'name' => (string) ($titles[$category->id] ?? $category->name),
+                'slug' => $category->slug,
+            ])
+            ->values()
+            ->all();
     }
 }

@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Angga Jaya Grosir — Pakaian dalam untuk toko & reseller</title>
+        <meta
+            name="description"
+            content="Temukan pakaian dalam, singlet, handuk, dan perlengkapan bayi dengan harga grosir per lusin. Pesan dari Tangerang lewat WhatsApp."
+        />
+        <meta name="theme-color" content="#10483c" />
+        <link rel="icon" href="assets/aj.png" />
+
+        <link rel="stylesheet" href="styles.css" />
+        <script defer src="icons.js"></script>
+        <script defer src="app.js"></script>
+    </head>
+    <body id="beranda">
+        <a class="skip" href="#utama">Lewati navigasi</a>
+        <div class="info">
+            <div class="wrap">
+                <span class="ticker"><span></span></span>
+                <div>
+                    <span
+                        ><i data-icon="Clock3"></i> Senin–Sabtu, 08.00–17.00
+                        WIB</span
+                    >
+                    <a href="#pesan"
+                        ><i data-icon="ClipboardList"></i>Cara Pesan</a
+                    ><a href="#hubungi-kami?lokasi"
+                        ><i data-icon="MapPin"></i> Lokasi toko</a
+                    >
+                </div>
+            </div>
+        </div>
+        <header>
+            <div class="wrap bar">
+                <button
+                    class="icon mobile"
+                    data-panel="menu"
+                    aria-label="Buka menu"
+                >
+                    <i data-icon="Menu"></i>
+                </button>
+                <a
+                    class="logo"
+                    href="#beranda"
+                    aria-label="Angga Jaya Grosir, beranda"
+                >
+                    <span class="mark"><img src="assets/aj.png" alt="" /></span>
+                    <span>Angga Jaya<small>Grosir</small></span>
+                </a>
+                <nav aria-label="Navigasi utama">
+                    <a href="#beranda" aria-current="page">Beranda</a>
+                    <div class="catalog-link">
+                        <a href="#produk">Katalog</a
+                        ><button
+                            id="browse"
+                            aria-expanded="false"
+                            aria-controls="choices"
+                            aria-label="Buka kategori"
+                        >
+                            <i data-icon="ChevronDown"></i>
+                        </button>
+                    </div>
+                    <a href="#testimoni">Testimoni</a
+                    ><a href="#tentang-kami">Tentang Kami</a
+                    ><a href="#hubungi-kami">Hubungi Kami</a>
+                </nav>
+                <div class="actions">
+                    <button
+                        class="find"
+                        data-panel="search"
+                        aria-label="Cari produk atau merek"
+                    >
+                        <i data-icon="Search"></i
+                        ><span>Cari produk atau merek...</span>
+                    </button>
+                    <button
+                        class="icon"
+                        data-panel="favorites"
+                        aria-label="Favorit"
+                    >
+                        <i data-icon="Heart"></i><b class="count" hidden></b>
+                    </button>
+                    <button
+                        class="icon"
+                        data-panel="cart"
+                        aria-label="Keranjang"
+                    >
+                        <i data-icon="ShoppingBag"></i><b class="count">0</b>
+                    </button>
+                </div>
+                <div id="choices" hidden></div>
+            </div>
+        </header>
+        <main id="utama">
+            <section
+                class="wrap subpage"
+                id="detailPage"
+                data-view="detail"
+                hidden
+            ></section>
+            <section
+                class="wrap subpage"
+                id="payment"
+                data-view="checkout"
+                hidden
+            ></section>
+            <section class="wrap subpage" data-view="produk" hidden>
+                <div class="catalog-banner">
+                    <div>
+                        <p class="kicker">Koleksi Angga Jaya</p>
+                        <h1>Katalog <em>grosir</em></h1>
+                        <label class="lookup"
+                            ><i data-icon="Search"></i
+                            ><input
+                                type="search"
+                                id="keyword"
+                                placeholder="Cari produk atau merek..."
+                                aria-label="Cari di katalog"
+                        /></label>
+                    </div>
+                    <span class="packing shelf"></span>
+                </div>
+                <div id="catalogMount"></div>
+            </section>
+            <section class="wrap subpage" data-view="testimoni" hidden>
+                <div class="reviews-heading">
+                    <p class="kicker">Testimoni</p>
+                    <h1>Cerita <em>pelanggan</em></h1>
+                    <p>
+                        Ulasan dan foto pengiriman di halaman ini merupakan
+                        contoh.
+                    </p>
+                </div>
+                <div class="tabs" id="reviews">
+                    <button aria-pressed="true">Semua</button
+                    ><button aria-pressed="false">Ulasan</button
+                    ><button aria-pressed="false">Foto pengiriman</button>
+                </div>
+                <div class="wall">
+                    <figure>
+                        <blockquote>
+                            “Pesan beberapa ukuran sekaligus jadi gampang. Saya
+                            bisa cek lagi jumlah per ukuran di invoice sebelum
+                            kirim ke admin.”
+                        </blockquote>
+                        <figcaption>
+                            <b>RA</b>Rina A.<small>Bandung</small>
+                        </figcaption>
+                    </figure>
+                    <button class="packing">
+                        <span>Pesanan singlet katun</span
+                        ><i data-icon="ArrowUpRight"></i>
+                    </button>
+                    <figure>
+                        <blockquote>
+                            “Waktu warna pilihan saya habis, admin kirim pilihan
+                            warna lain dulu. Jadi stok di toko tetap bisa saya
+                            lengkapi.”
+                        </blockquote>
+                        <figcaption>
+                            <b>DS</b>Dewi S.<small>Bekasi</small>
+                        </figcaption>
+                    </figure>
+                    <button class="packing sealing">
+                        <span>Pengemasan di toko</span
+                        ><i data-icon="ArrowUpRight"></i>
+                    </button>
+                    <figure>
+                        <blockquote>
+                            “Bisa pakai kargo langganan saya ke Semarang. Begitu
+                            paket sampai, tinggal cocokkan isinya dengan nota.”
+                        </blockquote>
+                        <figcaption>
+                            <b>AP</b>Andi P.<small>Semarang</small>
+                        </figcaption>
+                    </figure>
+                    <button class="packing van">
+                        <span>Penjemputan kargo</span
+                        ><i data-icon="ArrowUpRight"></i>
+                    </button>
+                </div>
+                <div class="contact">
+                    <div>
+                        <h2>Pernah belanja di Angga Jaya?</h2>
+                        <p>Ceritakan pengalaman Anda kepada admin.</p>
+                    </div>
+                    <a
+                        class="btn"
+                        id="reviewLink"
+                        target="_blank"
+                        rel="noopener"
+                        ><i data-icon="Wa"></i>Kirim ulasan</a
+                    >
+                </div>
+            </section>
+            <section class="wrap subpage" data-view="tentang-kami" hidden>
+                <div class="about-story">
+                    <div>
+                        <p class="kicker">
+                            <i data-icon="Store"></i>Tentang kami
+                        </p>
+                        <h1>
+                            Kenal lebih dekat<br />dengan <em>Angga Jaya</em>
+                        </h1>
+                        <p>
+                            Dari dua toko di Tangerang, kami memasok pakaian
+                            dalam, singlet, handuk, dan perlengkapan bayi untuk
+                            toko dan reseller di seluruh Indonesia.
+                        </p>
+                        <a class="btn primary" href="#produk"
+                            >Jelajahi katalog<i data-icon="ArrowRight"></i
+                        ></a>
+                    </div>
+                    <img
+                        src="assets/toko.webp"
+                        alt="Toko Angga Jaya di Jatiuwung"
+                    />
+                </div>
+                <div class="service">
+                    <div>
+                        <i data-icon="Tags"></i>
+                        <h3>Harga per kemasan</h3>
+                        <p>
+                            Cek harga dan satuan tiap produk sebelum memilih
+                            ukuran.
+                        </p>
+                    </div>
+                    <div>
+                        <i data-icon="PackageCheck"></i>
+                        <h3>Stok dicek langsung</h3>
+                        <p>
+                            Admin memastikan ukuran dan warna tersedia sebelum
+                            Anda membayar.
+                        </p>
+                    </div>
+                    <div>
+                        <i data-icon="Truck"></i>
+                        <h3>Kargo pilihan Anda</h3>
+                        <p>
+                            Kami kemas pesanan di toko dan kirim lewat ekspedisi
+                            pilihan Anda.
+                        </p>
+                    </div>
+                </div>
+                <div class="branches"></div>
+                <div class="faq">
+                    <h2>Pertanyaan umum</h2>
+                    <div>
+                        <details open>
+                            <summary>Berapa minimal pembelian?</summary>
+                            <p>
+                                Tergantung produk, biasanya satu lusin atau
+                                setengah lusin. Cek satuan pada detail produk.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>Bagaimana cara memesan?</summary>
+                            <p>
+                                Pilih produk dan ukuran, isi data pengiriman,
+                                lalu kirim invoice ke WhatsApp admin.
+                                <a href="#pesan">Lihat panduan lengkap</a>
+                            </p>
+                        </details>
+                        <details>
+                            <summary>Bagaimana cara cek ongkir?</summary>
+                            <p>
+                                Kirim kota tujuan dan nama kargo pilihan lewat
+                                <a href="#hubungi-kami">Hubungi Kami</a>. Admin
+                                akan mengecek biayanya.
+                            </p>
+                        </details>
+                        <details>
+                            <summary>
+                                Apakah saya bisa belanja langsung?
+                            </summary>
+                            <p>
+                                Bisa. Kunjungi toko Jatiuwung atau Curug.
+                                Hubungi admin untuk memastikan jam kunjungan.
+                            </p>
+                        </details>
+                    </div>
+                </div>
+            </section>
+            <section class="wrap subpage" data-view="hubungi-kami" hidden>
+                <div class="support">
+                    <div>
+                        <p class="kicker">Hubungi kami</p>
+                        <h1>Ada yang bisa <br />kami <em>bantu?</em></h1>
+                        <p>
+                            Tanyakan stok, warna, atau biaya pengiriman langsung
+                            ke admin Angga Jaya.
+                        </p>
+                        <strong
+                            ><i data-icon="Clock3"></i>Senin–Sabtu, 08.00–17.00
+                            WIB</strong
+                        >
+                        <a class="more" href="#pesan"
+                            >Lihat cara pesan<i data-icon="ArrowUpRight"></i
+                        ></a>
+                    </div>
+                    <div class="compose">
+                        <h2><i data-icon="Wa"></i>Chat dengan admin</h2>
+                        <div class="tabs" id="topics">
+                            <button aria-pressed="true">Stok produk</button
+                            ><button aria-pressed="false">Ongkir</button
+                            ><button aria-pressed="false">Lainnya</button>
+                        </div>
+                        <label for="message">Pesan Anda</label
+                        ><textarea
+                            id="message"
+                            rows="4"
+                            maxlength="800"
+                        ></textarea>
+                        <a
+                            class="btn primary"
+                            id="draft"
+                            target="_blank"
+                            rel="noopener"
+                            >Buka WhatsApp<i data-icon="ArrowUpRight"></i
+                        ></a>
+                    </div>
+                </div>
+                <div class="branches"></div>
+            </section>
+            <section class="hero" aria-labelledby="intro">
+                <div class="wrap">
+                    <div class="copy">
+                        <p class="kicker">
+                            <i data-icon="Store"></i> Dua toko di Tangerang
+                        </p>
+                        <h1 id="intro">
+                            Grosir pakaian dalam<br />untuk
+                            <em
+                                >toko &amp; reseller<svg
+                                    viewBox="0 0 260 14"
+                                    preserveAspectRatio="none"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        d="M2 11Q103 -6 253 5Q263 7 254 9Q122 4 4 14Z"
+                                    /></svg
+                            ></em>
+                        </h1>
+                        <p class="lede">
+                            Belanja per lusin dari merek pilihan. Mulai dari
+                            celana dalam, bra, singlet, hingga perlengkapan bayi
+                            dan handuk.
+                        </p>
+                        <div class="cta">
+                            <button class="btn primary" data-filter="all">
+                                Lihat katalog <i data-icon="ArrowRight"></i>
+                            </button>
+                            <a
+                                class="btn outline"
+                                data-chat
+                                target="_blank"
+                                rel="noopener"
+                                ><i data-icon="Wa"></i> Chat WhatsApp</a
+                            >
+                        </div>
+                    </div>
+                    <div class="scene">
+                        <img
+                            src="assets/hero.webp"
+                            fetchpriority="high"
+                            width="1536"
+                            height="1024"
+                            alt="Singlet katun, boxer pria dan bra dalam berbagai pilihan warna"
+                        />
+                        <button
+                            class="spot"
+                            data-item="5"
+                            aria-label="Lihat singlet"
+                        >
+                            <i data-icon="Plus"></i><span>Singlet katun</span>
+                        </button>
+                        <button
+                            class="spot"
+                            data-item="7"
+                            aria-label="Lihat boxer"
+                        >
+                            <i data-icon="Plus"></i><span>Boxer pria</span>
+                        </button>
+                        <button
+                            class="spot"
+                            data-item="2"
+                            aria-label="Lihat bra"
+                        >
+                            <i data-icon="Plus"></i><span>Bra tanpa kawat</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <section class="wrap metrics" aria-label="Statistik contoh">
+                <div><b>10.000+</b>Lusin terjual</div>
+                <div><b>250+</b>Mitra reseller</div>
+                <div><b>120+</b>Kota tujuan</div>
+                <small>Data contoh</small>
+            </section>
+            <section class="wrap categories" id="kategori">
+                <div class="title">
+                    <h2>Belanja per kategori</h2>
+                    <button class="more" data-filter="all">
+                        Semua produk <i data-icon="ArrowUpRight"></i>
+                    </button>
+                </div>
+                <div id="tiles"></div>
+            </section>
+            <section class="wrap brands" aria-label="Merek pilihan">
+                <h2>Merek pilihan</h2>
+                <div class="rail">
+                    <div class="track">
+                        <div class="set">
+                            <button data-brand="Polini">
+                                <img src="assets/polini.jpg" alt="Polini" />
+                            </button>
+                            <button data-brand="Sorex">
+                                <img src="assets/sorex.jpg" alt="Sorex" />
+                            </button>
+                            <button data-brand="Rider">
+                                <img src="assets/rider.jpg" alt="Rider" />
+                            </button>
+                            <button data-brand="Lidily">
+                                <img src="assets/lidily.jpg" alt="Lidily" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button id="motion" class="icon" aria-label="Jeda logo">
+                    <i data-icon="Pause"></i>
+                </button>
+            </section>
+            <div id="homeMount" hidden></div>
+            <section class="wrap catalog" id="katalog">
+                <div class="title">
+                    <h2 id="listing">Produk terlaris</h2>
+                    <select aria-label="Urutkan produk" id="sort">
+                        <option value="best">Terlaris</option>
+                        <option value="low">Harga terendah</option>
+                        <option value="high">Harga tertinggi</option>
+                    </select>
+                </div>
+                <div class="filters"></div>
+                <aside id="brandTools" hidden>
+                    <button id="reset">Hapus filter</button>
+                </aside>
+                <div id="picker" popover="auto" aria-label="Filter produk">
+                    <div id="pickerBody"></div>
+                    <div class="row pickerFoot">
+                        <button id="clearGroup">Hapus pilihan</button
+                        ><button
+                            class="btn primary"
+                            id="applyFilters"
+                            popovertarget="picker"
+                            popovertargetaction="hide"
+                        ></button>
+                    </div>
+                </div>
+
+                <div id="resultsCount" hidden></div>
+                <div id="products" aria-live="polite"></div>
+                <button class="btn outline" id="expand">
+                    Lihat katalog lengkap <i data-icon="ArrowRight"></i>
+                </button>
+            </section>
+            <section id="toko">
+                <div class="wrap story">
+                    <img
+                        src="assets/toko.webp"
+                        alt="Tampak depan toko Angga Jaya di Jatiuwung, Tangerang"
+                        loading="lazy"
+                    />
+                    <div>
+                        <p class="kicker">Tentang Angga Jaya</p>
+                        <h2>Dari Tangerang ke <em>toko Anda</em></h2>
+                        <p>
+                            Kunjungi toko kami di Jatiuwung dan Curug, atau
+                            pesan lewat WhatsApp. Admin siap membantu cek
+                            pilihan warna, stok, dan ongkir sebelum barang
+                            dikirim.
+                        </p>
+                        <ul>
+                            <li>
+                                <i data-icon="PackageCheck"></i
+                                ><span>Kualitas Premium</span>
+                            </li>
+                            <li>
+                                <i data-icon="Tags"></i
+                                ><span>Harga Grosir</span>
+                            </li>
+                            <li>
+                                <i data-icon="Truck"></i
+                                ><span>Kargo Termurah</span>
+                            </li>
+                            <li>
+                                <i data-icon="Wa"></i><span>Layanan CS</span>
+                            </li>
+                        </ul>
+                        <a class="more" href="#tentang-kami"
+                            >Tentang toko kami <i data-icon="ArrowDown"></i
+                        ></a>
+                    </div>
+                </div>
+            </section>
+            <section class="wrap steps" id="pesan">
+                <div class="guide-heading">
+                    <h2 id="guide-title">
+                        Cara pesan, dari katalog<br />sampai <em>WhatsApp</em>
+                    </h2>
+                    <p>
+                        <span aria-hidden="true"></span>Garis putus-putus
+                        menandai bagian yang perlu ditekan.
+                    </p>
+                </div>
+                <ol class="guide-list" aria-labelledby="guide-title">
+                    <li>
+                        <button
+                            class="example"
+                            aria-label="Perbesar contoh memilih produk"
+                        >
+                            <span class="demo catalog-demo" aria-hidden="true">
+                                <span
+                                    ><span data-sample="0"></span>CD Sorex<b
+                                        >Rp78.000</b
+                                    ></span
+                                >
+                                <span class="target"
+                                    ><span data-sample="1"></span>Boxer Rider<b
+                                        >Rp168.000</b
+                                    ></span
+                                >
+                            </span>
+                        </button>
+                        <h3>Pilih produk</h3>
+                        <p>
+                            Cari produk di katalog, lalu tekan fotonya untuk
+                            melihat harga dan pilihan ukuran.
+                        </p>
+                    </li>
+                    <li>
+                        <button
+                            class="example"
+                            aria-label="Perbesar contoh jumlah per ukuran"
+                        >
+                            <span class="demo size-demo" aria-hidden="true">
+                                <span
+                                    >M<b>− <strong>1</strong> +</b></span
+                                >
+                                <span
+                                    >L<b>− <strong>2</strong> +</b></span
+                                >
+                                <span
+                                    >XL<b>− <strong>0</strong> +</b></span
+                                >
+                                <span class="sample-action target"
+                                    ><i data-icon="ShoppingBag"></i>Tambah ke
+                                    keranjang</span
+                                >
+                            </span>
+                        </button>
+                        <h3>Atur jumlah per ukuran</h3>
+                        <p>
+                            Isi jumlah lusin untuk tiap ukuran, lalu tekan
+                            <strong>Tambah ke keranjang</strong>.
+                        </p>
+                    </li>
+                    <li>
+                        <button
+                            class="example"
+                            aria-label="Perbesar contoh keranjang"
+                        >
+                            <span class="demo bag-demo" aria-hidden="true">
+                                <span
+                                    ><span data-sample="1"></span
+                                    ><span
+                                        >Boxer Rider<small
+                                            >M · 1 lusin</small
+                                        ></span
+                                    ><b>Rp168.000</b></span
+                                >
+                                <span
+                                    ><span data-sample="1"></span
+                                    ><span
+                                        >Boxer Rider<small
+                                            >L · 2 lusin</small
+                                        ></span
+                                    ><b>Rp336.000</b></span
+                                >
+                                <span class="subtotal"
+                                    >Total <b>Rp504.000</b></span
+                                >
+                                <span class="sample-action target"
+                                    >Isi data pengiriman<i
+                                        data-icon="ArrowRight"
+                                    ></i
+                                ></span>
+                            </span>
+                        </button>
+                        <h3>Cek keranjang</h3>
+                        <p>
+                            Periksa ukuran, jumlah, dan total harga. Jika sudah
+                            sesuai, lanjut ke data pengiriman.
+                        </p>
+                    </li>
+                    <li>
+                        <button
+                            class="example"
+                            aria-label="Perbesar contoh data pengiriman"
+                        >
+                            <span class="demo form-demo" aria-hidden="true">
+                                <span>Nama penerima<b>Rina</b></span>
+                                <span
+                                    >Alamat &amp; ekspedisi<b
+                                        >Bandung · Kargo</b
+                                    ></span
+                                >
+                                <span class="sample-action target"
+                                    >Buat invoice<i data-icon="ArrowRight"></i
+                                ></span>
+                            </span>
+                        </button>
+                        <h3>Isi data pengiriman</h3>
+                        <p>
+                            Masukkan nama penerima, alamat lengkap, dan
+                            ekspedisi. Tekan <strong>Buat invoice</strong>.
+                        </p>
+                    </li>
+                    <li>
+                        <button
+                            class="example"
+                            aria-label="Perbesar contoh pengiriman invoice"
+                        >
+                            <span class="demo invoice-demo" aria-hidden="true">
+                                <span class="bill"
+                                    ><i data-icon="ClipboardList"></i
+                                    ><span
+                                        >Invoice pesanan<small
+                                            >3 lusin · Rp504.000</small
+                                        ></span
+                                    ><i data-icon="Check"></i
+                                ></span>
+                                <span class="sample-action download"
+                                    ><svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <path
+                                            d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"
+                                        /></svg
+                                    >Unduh invoice</span
+                                >
+                                <span class="sample-action target"
+                                    ><i data-icon="Wa"></i>Buka WhatsApp
+                                    admin</span
+                                >
+                            </span>
+                        </button>
+                        <h3>Kirim ke WhatsApp</h3>
+                        <p>
+                            Unduh invoice, buka chat admin, lalu lampirkan
+                            gambar invoice sebelum mengirim pesan.
+                        </p>
+                    </li>
+                </ol>
+                <div class="guide-nav">
+                    <button class="icon" aria-label="Langkah sebelumnya">
+                        <i data-icon="ArrowLeft"></i>
+                    </button>
+                    <span aria-live="polite"></span>
+                    <button class="icon" aria-label="Langkah berikutnya">
+                        <i data-icon="ArrowRight"></i>
+                    </button>
+                </div>
+                <div class="contact">
+                    <div>
+                        <h2>Butuh bantuan belanja?</h2>
+                        <p id="availability">
+                            Admin tersedia Senin–Sabtu, 08.00–17.00 WIB.
+                        </p>
+                    </div>
+                    <a class="btn" data-chat target="_blank" rel="noopener"
+                        ><i data-icon="Wa"></i> Chat WhatsApp</a
+                    >
+                </div>
+            </section>
+        </main>
+        <footer id="lokasi">
+            <div class="wrap">
+                <div class="footerInfo">
+                    <div>
+                        <a class="logo" href="#beranda"
+                            ><span class="mark"
+                                ><img src="assets/aj.png" alt="" /></span
+                            ><span>Angga Jaya<small>Grosir</small></span></a
+                        >
+                        <p id="summary">
+                            Angga Jaya Grosir menyediakan pakaian dalam dan
+                            kebutuhan harian untuk toko dan reseller di seluruh
+                            Indonesia.
+                        </p>
+                        <div class="social">
+                            <a
+                                aria-label="Instagram"
+                                target="_blank"
+                                rel="noopener"
+                                ><svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+                                    <rect
+                                        x="3"
+                                        y="3"
+                                        width="18"
+                                        height="18"
+                                        rx="5"
+                                    />
+                                    <circle cx="12" cy="12" r="4" />
+                                    <circle cx="17.5" cy="6.5" r=".6" /></svg
+                            ></a>
+                            <a
+                                aria-label="Facebook"
+                                target="_blank"
+                                rel="noopener"
+                                ><svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M14 22v-9h3l.6-4H14V7q0-2 2-2h2V2h-3q-5 0-5 5v2H7v4h3v9z"
+                                    /></svg
+                            ></a>
+                            <a
+                                aria-label="TikTok"
+                                target="_blank"
+                                rel="noopener"
+                                ><svg viewBox="0 0 24 24" fill="currentColor">
+                                    <path
+                                        d="M13 2h3a5 5 0 0 0 5 5v4a9 9 0 0 1-5-2v7a6.5 6.5 0 1 1-7-7v4a2.6 2.6 0 1 0 3 3V2z"
+                                    /></svg></a
+                            ><small id="socialNote">Tautan contoh</small>
+                        </div>
+                    </div>
+
+                    <div class="care">
+                        <h3>Hubungi kami</h3>
+                        <a
+                            class="more"
+                            data-chat
+                            target="_blank"
+                            rel="noopener"
+                            aria-label="Chat WhatsApp admin"
+                            ><i data-icon="Wa"></i><span id="phone"></span
+                        ></a>
+                        <p id="hours"></p>
+                        <a class="more" href="#hubungi-kami"
+                            >Tanya admin <i data-icon="ArrowRight"></i
+                        ></a>
+                    </div>
+                    <div class="locations">
+                        <div>
+                            <h3>Toko Jatiuwung</h3>
+                            <p>
+                                Ruko Pasar Jati Baru Blok B No. 15–16,
+                                Jatiuwung, Kota Tangerang
+                            </p>
+                            <a
+                                class="more"
+                                href="https://maps.app.goo.gl/xkP6w8QmWb1MMxxK7"
+                                target="_blank"
+                                rel="noopener"
+                                >Buka peta <i data-icon="ArrowUpRight"></i
+                            ></a>
+                        </div>
+                        <div>
+                            <h3>Toko Curug</h3>
+                            <p>
+                                Jl. Kampung Kadu RT 01/RW 02, Kec. Curug, Kab.
+                                Tangerang
+                            </p>
+                            <a
+                                class="more"
+                                href="https://maps.app.goo.gl/tUCGqiBfEG6iyV4t8"
+                                target="_blank"
+                                rel="noopener"
+                                >Buka peta <i data-icon="ArrowUpRight"></i
+                            ></a>
+                        </div>
+                    </div>
+
+                    <div class="footLinks">
+                        <h3>Jelajahi toko</h3>
+                        <a href="#produk">Katalog produk</a
+                        ><a href="#pesan">Cara pesan</a
+                        ><a href="#testimoni">Testimoni</a
+                        ><a href="#tentang-kami">Tentang kami</a>
+                    </div>
+                </div>
+                <div class="copyright">
+                    <span>© 2026 Angga Jaya Grosir</span
+                    ><button id="adminOpen" class="more">
+                        Admin demo <i data-icon="ArrowUpRight"></i></button
+                    ><a href="#utama"
+                        >Kembali ke atas <i data-icon="ArrowUp"></i
+                    ></a>
+                </div>
+            </div>
+        </footer>
+        <dialog aria-labelledby="panelTitle">
+            <div class="panelHead">
+                <h2 id="panelTitle"></h2>
+                <button class="icon" id="close" aria-label="Tutup">
+                    <i data-icon="X"></i>
+                </button>
+            </div>
+            <div id="body"></div>
+        </dialog>
+        <dialog id="viewer"></dialog>
+        <dialog id="cms" aria-labelledby="cmsTitle">
+            <form>
+                <div class="panelHead">
+                    <h2 id="cmsTitle">Konten toko</h2>
+                    <button
+                        class="icon"
+                        type="button"
+                        id="exitCms"
+                        aria-label="Tutup"
+                    >
+                        <i data-icon="X"></i>
+                    </button>
+                </div>
+                <p>
+                    Demo lokal · Perubahan hanya tersimpan di browser ini.
+                    Gunakan data contoh.
+                </p>
+                <select aria-label="Bagian halaman"></select>
+                <div id="fields"></div>
+                <div class="cmsActions">
+                    <button class="more" type="button" id="resetGroup">
+                        Pulihkan bagian</button
+                    ><button class="btn primary">Simpan perubahan</button>
+                </div>
+                <small role="status"></small>
+            </form>
+        </dialog>
+    </body>
+</html>

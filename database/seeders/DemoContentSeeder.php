@@ -31,7 +31,7 @@ class DemoContentSeeder extends Seeder
             $settings->update('hero', ['stats' => [
                 ['value' => '10.000+', 'label' => 'Lusin terjual (contoh)'],
                 ['value' => '250+', 'label' => 'Mitra reseller (contoh)'],
-                ['value' => '120+', 'label' => 'Kota tujuan kirim (contoh)'],
+                ['value' => '120+', 'label' => 'Kota tujuan (contoh)'],
             ]]);
         }
 

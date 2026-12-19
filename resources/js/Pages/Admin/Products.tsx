@@ -465,7 +465,7 @@ export default function Products({
         <AdminLayout>
             <header className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <h1 className="font-headline text-on-surface text-3xl font-black">
+                    <h1 className="font-headline text-on-surface text-3xl font-extrabold">
                         Produk
                     </h1>
                     <p className="text-on-surface-variant text-sm">
@@ -964,7 +964,7 @@ function ProductFormModal({
                 className="bg-surface-container-lowest max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-black/5 p-6"
             >
                 <div className="mb-5 flex items-center justify-between">
-                    <h2 className="font-headline text-on-surface text-xl font-black">
+                    <h2 className="font-headline text-on-surface text-xl font-extrabold">
                         {title}
                     </h2>
                     <button
@@ -1802,7 +1802,7 @@ function BrandManagerModal({
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
             <div className="bg-surface-container-lowest max-h-[80vh] w-full max-w-md overflow-y-auto rounded-2xl border border-black/5 p-5 shadow-2xl">
                 <div className="mb-4 flex items-center justify-between">
-                    <h3 className="font-headline text-on-surface text-lg font-black">Kelola Merek</h3>
+                    <h3 className="font-headline text-on-surface text-lg font-extrabold">Kelola Merek</h3>
                     <button type="button" onClick={onClose} className="text-on-surface-variant hover:bg-surface-container rounded-lg p-2">
                         <X className="h-4 w-4" />
                     </button>

@@ -43,7 +43,7 @@ final class ProductController extends Controller
             ->values()
             ->all();
 
-        return Inertia::render('ProductDetail', [
+        return Inertia::render('Store/Product', [
             'product' => ProductDetailResource::make($product)->resolve(),
             'related' => $related,
         ]);

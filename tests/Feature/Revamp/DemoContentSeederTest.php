@@ -41,7 +41,7 @@ final class DemoContentSeederTest extends TestCase
         app(SiteSettings::class)->update('hero', ['stats' => [
             ['value' => '5.000+', 'label' => 'Lusin terjual'],
             ['value' => '', 'label' => 'Mitra reseller'],
-            ['value' => '', 'label' => 'Kota tujuan kirim'],
+            ['value' => '', 'label' => 'Kota tujuan'],
         ]]);
 
         $this->seed(DemoContentSeeder::class);

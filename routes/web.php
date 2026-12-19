@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AboutPageController;
 use App\Http\Controllers\Admin\BannerManagementController;
 use App\Http\Controllers\Admin\BrandLogoManagementController;
 use App\Http\Controllers\Admin\BrandManagementController;
@@ -15,6 +14,7 @@ use App\Http\Controllers\Admin\WhatsappOrderManagementController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\TestimonialPageController;
 use App\Http\Controllers\WhatsappCheckoutController;
 use App\Support\SiteSettings;
@@ -22,18 +22,20 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', LandingController::class)->name('home');
-Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product.show');
-Route::get('/cart', function () {
-    return Inertia::render('Cart');
-})->name('cart');
-Route::get('/wishlist', function () {
-    return Inertia::render('Wishlist');
-})->name('wishlist');
-// Kontak digabung ke Tentang Kami (bagian #hubungi).
-Route::redirect('/kontak', '/tentang-kami#hubungi', 301)->name('contact');
 Route::get('/products', [HomeController::class, 'index'])->name('products.index');
+Route::get('/product/{slug}', [ProductController::class, 'show'])->name('product.show');
+// Pencarian cepat di panel "Cari produk" (JSON).
+Route::get('/cari', ProductSearchController::class)
+    ->middleware('throttle:60,1')
+    ->name('products.search');
+Route::get('/checkout', fn () => Inertia::render('Store/Checkout'))->name('checkout');
 Route::get('/testimoni', TestimonialPageController::class)->name('testimonials');
-Route::get('/tentang-kami', AboutPageController::class)->name('about');
+Route::get('/tentang-kami', fn () => Inertia::render('Store/About'))->name('about');
+Route::get('/hubungi-kami', fn () => Inertia::render('Store/Contact'))->name('contact');
+// Keranjang dan favorit kini berupa panel; tautan lama membuka panelnya di beranda.
+Route::redirect('/cart', '/?panel=keranjang')->name('cart');
+Route::redirect('/wishlist', '/?panel=favorit')->name('wishlist');
+Route::redirect('/kontak', '/hubungi-kami', 301);
 Route::post('/checkout/wa-orders', [WhatsappCheckoutController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('checkout.wa-orders.store');

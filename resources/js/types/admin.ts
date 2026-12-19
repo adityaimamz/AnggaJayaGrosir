@@ -33,6 +33,7 @@ export interface RawSiteSettings {
     hero: {
         eyebrow: string | null;
         title: string;
+        accent: string | null;
         subtitle: string | null;
         image_path: string | null;
         stats: RawSiteStat[];

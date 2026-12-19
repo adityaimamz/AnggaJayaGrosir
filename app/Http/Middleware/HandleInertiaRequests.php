@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\HomeCategory;
 use App\Queries\HomeCategoryQuery;
+use App\Support\MediaUrl;
 use App\Support\SiteSettings;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -18,12 +19,31 @@ class HandleInertiaRequests extends Middleware
      */
     protected $rootView = 'app';
 
+    /** Rute yang memakai tampilan admin (Tailwind); selain itu tampilan toko. */
+    private const ADMIN_PATHS = ['admin', 'admin/*', 'dashboard', 'login', 'logout', 'profile', 'profile/*'];
+
     /**
-     * Determine the current asset version.
+     * Toko memakai root view `store` (CSS desain toko, tanpa Tailwind),
+     * admin dan login memakai `app`.
+     */
+    public function rootView(Request $request): string
+    {
+        return self::isAdminRequest($request) ? 'app' : 'store';
+    }
+
+    public static function isAdminRequest(Request $request): bool
+    {
+        return $request->is(...self::ADMIN_PATHS);
+    }
+
+    /**
+     * Versi aset ikut menyertakan root view: berpindah antara toko dan admin
+     * lewat tautan Inertia memicu muat ulang penuh (409), sehingga bundel dan
+     * CSS yang benar ikut dimuat.
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        return parent::version($request).':'.$this->rootView($request);
     }
 
     /**
@@ -52,7 +72,7 @@ class HandleInertiaRequests extends Middleware
     /**
      * Dipakai halaman 404 untuk rute yang tidak melewati middleware ini.
      *
-     * @return list<array{title: string, slug: string|null}>
+     * @return list<array{title: string, slug: string|null, imageUrl: string|null}>
      */
     public function navCategoriesForErrorPage(): array
     {
@@ -60,7 +80,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return list<array{title: string, slug: string|null}>
+     * @return list<array{title: string, slug: string|null, imageUrl: string|null}>
      */
     private function navCategories(): array
     {
@@ -74,6 +94,8 @@ class HandleInertiaRequests extends Middleware
                 ->map(static fn (HomeCategory $item): array => [
                     'title' => $item->title,
                     'slug' => $item->category?->slug,
+                    // Hanya foto yang diunggah admin; tanpa foto, toko memakai ilustrasi bawaan.
+                    'imageUrl' => MediaUrl::resolve($item->image_path),
                 ])
                 ->values()
                 ->all();

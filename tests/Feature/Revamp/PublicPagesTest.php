@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature\Revamp;
 
 use App\Http\Controllers\LandingController;
-use App\Models\Brand;
 use App\Models\Category;
 use App\Models\HomeCategory;
 use App\Models\Product;
@@ -30,7 +29,7 @@ final class PublicPagesTest extends TestCase
         ShipmentProof::factory()->create(['is_active' => false]);
 
         $this->get('/testimoni')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('Testimonials', false)
+            ->component('Store/Testimonials', false)
             ->has('testimonials', 2)
             ->where('testimonials.0.customerName', 'A')
             ->has('shipmentProofs', 2)
@@ -48,24 +47,20 @@ final class PublicPagesTest extends TestCase
 
         $this->get('/tentang-kami')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->has('navCategories', 2)
-            ->where('navCategories.0', ['title' => 'Tanpa kategori', 'slug' => null])
-            ->where('navCategories.1', ['title' => 'Bra', 'slug' => 'bra'])
+            ->where('navCategories.0', ['title' => 'Tanpa kategori', 'slug' => null, 'imageUrl' => null])
+            ->where('navCategories.1', ['title' => 'Bra', 'slug' => 'bra', 'imageUrl' => null])
         );
     }
 
-    public function test_about_page_uses_real_counts(): void
+    public function test_about_contact_and_checkout_pages_render(): void
     {
-        Product::factory()->count(3)->create();
-        Product::factory()->create(['is_active' => false]);
-        Brand::query()->create(['kode' => 'VENNA', 'keterangan' => 'Venna']);
-
         $this->get('/tentang-kami')->assertOk()->assertInertia(fn (Assert $page) => $page
-            ->component('About', false)
-            ->where('facts.productCount', 3)
-            ->where('facts.brandCount', 1)
-            ->where('facts.categoryCount', 4)
-            ->where('facts.branchCount', 2)
-        );
+            ->component('Store/About', false)
+            ->has('site.contact.branches', 2));
+        $this->get('/hubungi-kami')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Store/Contact', false));
+        $this->get('/checkout')->assertOk()->assertInertia(fn (Assert $page) => $page
+            ->component('Store/Checkout', false));
     }
 
     public function test_landing_props_best_sellers_and_home_categories(): void
@@ -92,10 +87,16 @@ final class PublicPagesTest extends TestCase
         $this->assertFalse($first['hasCustomImage']);
         $this->assertStringEndsWith('products/new.webp', (string) $first['imageUrl']);
 
-        $this->assertCount(1, $props['bestSellers']);
-        $this->assertSame($newest->id, $props['bestSellers'][0]['id']);
-        $this->assertSame('TERLARIS', $props['bestSellers'][0]['highlightBadge']);
-        $this->assertSame('½ Lusin', $props['bestSellers'][0]['unitLabel']);
+        // Tab "Semua": terlaris dulu, dilengkapi produk aktif lain (maks. 6).
+        $this->assertCount(2, $props['featured']);
+        $this->assertSame($newest->id, $props['featured'][0]['id']);
+        $this->assertSame('TERLARIS', $props['featured'][0]['highlightBadge']);
+        $this->assertSame('½ Lusin', $props['featured'][0]['unitLabel']);
+
+        // Tab per kategori: hanya produk aktif, terlaris dulu.
+        $this->assertSame(['bra'], array_keys($props['categoryProducts']));
+        $this->assertCount(2, $props['categoryProducts']['bra']);
+        $this->assertSame($newest->id, $props['categoryProducts']['bra'][0]['id']);
     }
 
     public function test_catalog_search_escapes_like_wildcards(): void

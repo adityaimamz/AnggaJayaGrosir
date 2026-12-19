@@ -141,9 +141,19 @@ export default function AdminSidebar(props: Readonly<AdminSidebarProps>) {
                 className={`flex items-center ${isCollapsed ? 'justify-center p-4' : 'justify-between p-6'}`}
             >
                 {!isCollapsed && (
-                    <h1 className="font-headline truncate text-2xl font-black tracking-tight">
-                        ANGGA JAYA
-                    </h1>
+                    <Link
+                        href="/admin"
+                        className="flex min-w-0 items-center gap-2.5"
+                    >
+                        <img
+                            src="/logo%20AJ.png"
+                            alt=""
+                            className="h-9 w-9 shrink-0"
+                        />
+                        <span className="font-headline truncate text-xl font-extrabold tracking-tight">
+                            Angga Jaya
+                        </span>
+                    </Link>
                 )}
                 <button
                     type="button"
@@ -184,7 +194,7 @@ export default function AdminSidebar(props: Readonly<AdminSidebarProps>) {
                                             : 'gap-3 px-4'
                                     } ${
                                         active
-                                            ? 'bg-primary font-bold text-white'
+                                            ? 'bg-honey font-extrabold text-[#132e27]'
                                             : 'font-medium text-white/70 hover:bg-white/10 hover:text-white'
                                     }`}
                                 >
@@ -228,7 +238,7 @@ export default function AdminSidebar(props: Readonly<AdminSidebarProps>) {
             {/* Desktop Sidebar */}
             <aside
                 ref={desktopSidebarRef}
-                className={`hidden flex-col bg-[#313030] text-white transition-all duration-300 md:flex ${
+                className={`hidden flex-col bg-[#132e27] text-white transition-all duration-300 md:flex ${
                     desktopCollapsed ? 'w-20' : 'w-64'
                 }`}
             >
@@ -248,7 +258,7 @@ export default function AdminSidebar(props: Readonly<AdminSidebarProps>) {
             {/* Mobile Sidebar Drawer */}
             <aside
                 ref={mobileSidebarRef}
-                className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-y-auto bg-[#313030] text-white shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
+                className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col overflow-y-auto bg-[#132e27] text-white shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
                     mobileOpen ? 'translate-x-0' : '-translate-x-full'
                 }`}
             >

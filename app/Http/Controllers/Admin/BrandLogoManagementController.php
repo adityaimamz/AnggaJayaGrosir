@@ -35,7 +35,7 @@ final class BrandLogoManagementController extends Controller
 
         BrandLogo::query()->create([
             'name' => $validated['name'],
-            'image_path' => $this->imageOptimizer->storeOptimized($request->file('image_file'), $this->disk(), 'brand-logos'),
+            'image_path' => $this->imageOptimizer->storeOptimized($request->file('image_file'), $this->disk(), 'brand-logos', trimPadding: true),
             'sort_order' => $validated['sort_order'] ?? ((int) BrandLogo::query()->max('sort_order')) + 1,
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -54,7 +54,7 @@ final class BrandLogoManagementController extends Controller
 
         if ($request->hasFile('image_file')) {
             $payload['image_path'] = $this->imageOptimizer->storeOptimized(
-                $request->file('image_file'), $this->disk(), 'brand-logos', $brandLogo->image_path,
+                $request->file('image_file'), $this->disk(), 'brand-logos', $brandLogo->image_path, trimPadding: true,
             );
         }
 

@@ -5,15 +5,15 @@ import { usePage } from '@inertiajs/react';
 import { ImagePlus } from 'lucide-react';
 import { ReactNode, useEffect, useState } from 'react';
 
-/** Kelas input bersama untuk halaman CMS admin (gaya admin lama). */
+/** Kelas input bersama halaman CMS admin (gaya dialog "Konten toko" di desain). */
 export const inputClass =
-    'bg-surface-container focus:border-primary w-full rounded-xl border border-transparent px-3 py-2.5 text-sm focus:outline-none';
+    'focus:border-primary w-full rounded-[10px] border border-[#ccd9d3] bg-white p-[11px] text-sm text-on-surface focus:outline-none';
 
 export const primaryButtonClass =
-    'bg-primary flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white shadow-md transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50';
+    'bg-primary hover:bg-primary-hover flex min-h-[46px] items-center justify-center gap-2 rounded-xl px-[23px] py-3 text-sm font-extrabold text-white transition-colors active:scale-[0.97] disabled:cursor-default disabled:opacity-45';
 
 export const secondaryButtonClass =
-    'text-on-surface-variant hover:bg-surface-container rounded-xl px-4 py-2 text-sm font-bold transition-colors';
+    'text-primary hover:bg-primary-fixed rounded-xl px-4 py-2 text-sm font-bold transition-colors';
 
 export function FormField({
     label,
@@ -30,7 +30,7 @@ export function FormField({
 }) {
     return (
         <div>
-            <label className="text-on-surface mb-1.5 block text-sm font-semibold">
+            <label className="text-on-surface mb-1.5 block text-sm font-bold">
                 {label}
                 {required ? <span className="text-red-600"> *</span> : null}
             </label>
@@ -55,7 +55,7 @@ export function PageHeader({
     return (
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 className="font-headline text-on-surface text-3xl font-black">
+                <h1 className="font-headline text-on-surface text-3xl font-extrabold">
                     {title}
                 </h1>
                 {description ? (

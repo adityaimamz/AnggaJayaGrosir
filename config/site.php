@@ -17,21 +17,22 @@ return [
     'announcement' => [
         'enabled' => true,
         'items' => [
-            'Grosir pakaian dalam per lusin, 460+ artikel siap kirim',
-            'Pesan via WhatsApp, Senin–Sabtu 08.00–17.00 WIB',
             'Kirim ke seluruh Indonesia lewat kargo pilihan Anda',
+            'Belanja grosir per lusin untuk toko & reseller',
         ],
     ],
 
     'hero' => [
-        'eyebrow' => 'Dua toko grosir di Jatiuwung dan Curug, Tangerang',
-        'title' => 'Pemasok pakaian dalam untuk toko dan reseller.',
-        'subtitle' => 'Celana dalam, bra, singlet, handuk dan perlengkapan bayi dari merek yang laris. Harga per lusin, pesan lewat WhatsApp, dikirim lewat kargo ke seluruh Indonesia.',
+        'eyebrow' => 'Dua toko di Tangerang',
+        // Judul tampil sebagai "{title}<br>untuk <em>{accent}</em>".
+        'title' => 'Grosir pakaian dalam',
+        'accent' => 'toko & reseller',
+        'subtitle' => 'Belanja per lusin dari merek pilihan. Mulai dari celana dalam, bra, singlet, hingga perlengkapan bayi dan handuk.',
         'image_path' => null,
         'stats' => [
             ['value' => '', 'label' => 'Lusin terjual'],
             ['value' => '', 'label' => 'Mitra reseller'],
-            ['value' => '', 'label' => 'Kota tujuan kirim'],
+            ['value' => '', 'label' => 'Kota tujuan'],
         ],
     ],
 
@@ -42,12 +43,12 @@ return [
         'hours' => 'Senin–Sabtu, 08.00–17.00 WIB',
         'branches' => [
             [
-                'name' => 'Toko Angga Jaya 1',
+                'name' => 'Toko Jatiuwung',
                 'address' => 'Ruko Pasar Jati Baru Blok B No. 15–16, Jatiuwung, Kota Tangerang',
                 'maps_url' => 'https://maps.app.goo.gl/xkP6w8QmWb1MMxxK7',
             ],
             [
-                'name' => 'Toko Angga Jaya 2',
+                'name' => 'Toko Curug',
                 'address' => 'Jl. Kampung Kadu RT 01/RW 02, Kec. Curug, Kab. Tangerang',
                 'maps_url' => 'https://maps.app.goo.gl/tUCGqiBfEG6iyV4t8',
             ],
@@ -61,12 +62,13 @@ return [
     ],
 
     'footer' => [
-        'description' => 'Grosir pakaian dalam, singlet, handuk dan perlengkapan bayi untuk toko dan reseller di seluruh Indonesia. Dua toko fisik di Tangerang.',
+        'description' => 'Angga Jaya Grosir menyediakan pakaian dalam dan kebutuhan harian untuk toko dan reseller di seluruh Indonesia.',
     ],
 
     'about' => [
-        'title' => 'Tentang Angga Jaya',
-        'body' => 'Angga Jaya adalah toko grosir pakaian dalam, singlet, handuk dan perlengkapan bayi dengan dua toko fisik di Tangerang. Kami melayani toko dan reseller dari seluruh Indonesia lewat WhatsApp, dengan pengiriman memakai kargo pilihan pelanggan.',
+        // "Angga Jaya" di judul tampil miring (em), dan baris baru sebelum "dengan".
+        'title' => 'Kenal lebih dekat dengan Angga Jaya',
+        'body' => 'Dari dua toko di Tangerang, kami memasok pakaian dalam, singlet, handuk, dan perlengkapan bayi untuk toko dan reseller di seluruh Indonesia.',
         'image_path' => null,
     ],
 ];

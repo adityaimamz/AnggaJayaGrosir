@@ -27,10 +27,10 @@ export default function Login({
     return (
         <>
             <Head title="Masuk" />
-            <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#1a1c1e] px-4">
+            <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#132e27] px-4">
                 {/* Decorative gradient orbs */}
-                <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-gradient-to-br from-[#c62828]/30 to-transparent blur-3xl" />
-                <div className="absolute -right-40 -bottom-40 h-[500px] w-[500px] rounded-full bg-gradient-to-tl from-[#c62828]/20 to-transparent blur-3xl" />
+                <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-gradient-to-br from-[#1e6451]/40 to-transparent blur-3xl" />
+                <div className="absolute -right-40 -bottom-40 h-[500px] w-[500px] rounded-full bg-gradient-to-tl from-[#ffbf50]/10 to-transparent blur-3xl" />
 
                 {/* Subtle grid pattern */}
                 <div
@@ -52,7 +52,7 @@ export default function Login({
                                 className="mx-auto h-20 w-20 drop-shadow-lg"
                             />
                         </Link>
-                        <h1 className="text-3xl font-black tracking-tight text-white">
+                        <h1 className="text-3xl font-extrabold tracking-tight text-white">
                             Angga Jaya
                         </h1>
                         <p className="mt-1 text-sm font-medium text-white/50">
@@ -78,7 +78,7 @@ export default function Login({
                                     Alamat Email
                                 </label>
                                 <div className="relative">
-                                    <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+                                    <Mail className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-white/30" />
                                     <input
                                         id="email"
                                         type="email"
@@ -90,7 +90,7 @@ export default function Login({
                                             setData('email', e.target.value)
                                         }
                                         placeholder="Masukkan Email"
-                                        className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-white placeholder-white/25 outline-none transition-colors focus:border-[#c62828] focus:bg-white/[0.08]"
+                                        className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pr-4 pl-11 text-white placeholder-white/25 transition-colors outline-none focus:border-[#ffbf50] focus:bg-white/[0.08]"
                                     />
                                 </div>
                                 {errors.email && (
@@ -109,10 +109,12 @@ export default function Login({
                                     Kata Sandi
                                 </label>
                                 <div className="relative">
-                                    <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/30" />
+                                    <Lock className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-white/30" />
                                     <input
                                         id="password"
-                                        type={showPassword ? 'text' : 'password'}
+                                        type={
+                                            showPassword ? 'text' : 'password'
+                                        }
                                         name="password"
                                         value={data.password}
                                         autoComplete="current-password"
@@ -120,7 +122,7 @@ export default function Login({
                                             setData('password', e.target.value)
                                         }
                                         placeholder="••••••••"
-                                        className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-12 text-white placeholder-white/25 outline-none transition-colors focus:border-[#c62828] focus:bg-white/[0.08]"
+                                        className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pr-12 pl-11 text-white placeholder-white/25 transition-colors outline-none focus:border-[#ffbf50] focus:bg-white/[0.08]"
                                     />
                                     <button
                                         type="button"
@@ -128,7 +130,7 @@ export default function Login({
                                             setShowPassword(!showPassword)
                                         }
                                         tabIndex={-1}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-white/30 transition-colors hover:text-white/60"
+                                        className="absolute top-1/2 right-4 -translate-y-1/2 text-white/30 transition-colors hover:text-white/60"
                                     >
                                         {showPassword ? (
                                             <EyeOff className="h-4 w-4" />
@@ -158,7 +160,7 @@ export default function Login({
                                                     false) as false,
                                             )
                                         }
-                                        className="h-4 w-4 rounded border-white/20 bg-white/5 text-[#c62828] focus:ring-[#c62828]/50"
+                                        className="h-4 w-4 rounded border-white/20 bg-white/5 text-[#10483c] focus:ring-[#10483c]/50"
                                     />
                                     <span className="text-sm text-white/50">
                                         Ingat saya
@@ -178,7 +180,7 @@ export default function Login({
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#c62828] py-3.5 text-base font-bold text-white shadow-lg shadow-[#c62828]/20 transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-50"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#ffbf50] py-3.5 text-base font-extrabold text-[#132e27] transition-all hover:bg-[#ffcd73] active:scale-[0.98] disabled:opacity-50"
                             >
                                 {processing ? (
                                     <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />

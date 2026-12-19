@@ -29,7 +29,7 @@ final class TestimonialPageController extends Controller
             ->map(static fn (ShipmentProof $item): array => ShipmentProofResource::make($item)->resolve())
             ->values();
 
-        return Inertia::render('Testimonials', [
+        return Inertia::render('Store/Testimonials', [
             'testimonials' => $testimonials,
             'shipmentProofs' => $shipmentProofs,
         ]);

@@ -133,7 +133,7 @@ export default function SiteSettings({
 
             <section className="bg-surface-container-lowest rounded-2xl border border-black/5 p-5 shadow-sm md:p-6">
                 <div className="mb-5">
-                    <h2 className="font-headline text-on-surface text-xl font-black">
+                    <h2 className="font-headline text-on-surface text-xl font-extrabold">
                         {current.label}
                     </h2>
                     <p className="text-on-surface-variant mt-1 text-sm">
@@ -291,7 +291,7 @@ function AnnouncementForm({
                 <div
                     className={`overflow-hidden rounded-lg px-4 py-2.5 text-sm font-medium whitespace-nowrap ${
                         data.enabled
-                            ? 'bg-[#313030] text-white'
+                            ? 'bg-[#132e27] text-white'
                             : 'bg-surface-container text-on-surface-variant line-through'
                     }`}
                 >
@@ -322,6 +322,7 @@ function HeroForm({
         _method: 'PUT',
         eyebrow: values.eyebrow ?? '',
         title: values.title ?? '',
+        accent: values.accent ?? '',
         subtitle: values.subtitle ?? '',
         stats: initialStats,
         image_file: null as File | null,
@@ -368,6 +369,19 @@ function HeroForm({
                     maxLength={160}
                     required
                     onChange={(event) => setData('title', event.target.value)}
+                    className={inputClass}
+                />
+            </FormField>
+
+            <FormField
+                label="Teks sorotan"
+                hint="Ditampilkan di baris kedua judul dengan warna aksen, mis. “toko & reseller”."
+                error={errors.accent}
+            >
+                <input
+                    value={data.accent}
+                    maxLength={60}
+                    onChange={(event) => setData('accent', event.target.value)}
                     className={inputClass}
                 />
             </FormField>

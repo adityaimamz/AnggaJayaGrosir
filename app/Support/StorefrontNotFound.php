@@ -23,9 +23,10 @@ final class StorefrontNotFound
     /** 404 umum. Dipanggil dari handler exception (bootstrap/app.php). */
     public function page(Request $request): Response
     {
+        $this->useStorefrontView($request);
         $this->shareStorefrontProps();
 
-        return Inertia::render('Errors/NotFound')
+        return Inertia::render('Store/NotFound')
             ->toResponse($request)
             ->setStatusCode(404);
     }
@@ -58,13 +59,24 @@ final class StorefrontNotFound
                 ->get();
         }
 
-        return Inertia::render('Errors/ProductNotFound', [
+        $this->useStorefrontView($request);
+
+        return Inertia::render('Store/ProductNotFound', [
             'keyword' => $keyword,
             'suggestions' => $suggestions
                 ->map(static fn (Product $product): array => ProductSummaryResource::make($product)->resolve())
                 ->values()
                 ->all(),
         ])->toResponse($request)->setStatusCode(404);
+    }
+
+    /** Halaman galat toko memakai root view dan versi aset toko. */
+    private function useStorefrontView(Request $request): void
+    {
+        $middleware = app(HandleInertiaRequests::class);
+
+        Inertia::setRootView($middleware->rootView($request));
+        Inertia::version(static fn (): ?string => $middleware->version($request));
     }
 
     /**

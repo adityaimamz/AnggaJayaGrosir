@@ -191,7 +191,7 @@ export default function Banners({ banners }: BannersProps) {
 
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="font-headline text-on-surface text-3xl font-black">
+                    <h1 className="font-headline text-on-surface text-3xl font-extrabold">
                         Spanduk (Banner)
                     </h1>
                     <p className="text-on-surface-variant mt-1 text-sm">

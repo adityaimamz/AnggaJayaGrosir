@@ -154,7 +154,7 @@ export default function Categories({ categories }: CategoryManagementProps) {
         <AdminLayout>
             <header className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <h1 className="font-headline text-on-surface text-3xl font-black">
+                    <h1 className="font-headline text-on-surface text-3xl font-extrabold">
                         Kategori
                     </h1>
                     <p className="text-on-surface-variant text-sm">
@@ -289,7 +289,7 @@ function CategoryFormModal({
                 className="bg-surface-container-lowest w-full max-w-2xl rounded-2xl border border-black/5 p-6"
             >
                 <div className="mb-5 flex items-center justify-between">
-                    <h2 className="font-headline text-on-surface text-xl font-black">
+                    <h2 className="font-headline text-on-surface text-xl font-extrabold">
                         {title}
                     </h2>
                     <button

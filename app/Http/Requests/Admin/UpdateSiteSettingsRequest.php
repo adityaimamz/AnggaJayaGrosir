@@ -33,6 +33,7 @@ final class UpdateSiteSettingsRequest extends FormRequest
             'hero' => [
                 'eyebrow' => ['nullable', 'string', 'max:120'],
                 'title' => ['required', 'string', 'max:160'],
+                'accent' => ['nullable', 'string', 'max:60'],
                 'subtitle' => ['nullable', 'string', 'max:400'],
                 'stats' => ['required', 'array', 'size:3'],
                 'stats.*.value' => ['nullable', 'string', 'max:20'],

@@ -195,7 +195,10 @@ export interface SiteSettings {
     announcement: { enabled: boolean; items: string[] };
     hero: {
         eyebrow: string | null;
+        /** Baris pertama judul hero. */
         title: string;
+        /** Teks sorotan setelah "untuk", tampil miring dengan garis bawah. */
+        accent: string | null;
         subtitle: string | null;
         imageUrl: string | null;
         stats: SiteStat[];
@@ -220,6 +223,8 @@ export interface NavCategory {
     title: string;
     /** Slug kategori katalog; null bila kategori utama belum ditautkan. */
     slug: string | null;
+    /** Foto yang diunggah admin (null = ilustrasi bawaan toko). */
+    imageUrl: string | null;
 }
 
 export interface HomeCategoryItem {
@@ -255,19 +260,22 @@ export interface ShipmentProofItem {
     isActive: boolean;
 }
 
-/** Props halaman beranda baru (LandingController → Inertia page "Home"). */
-/** Props halaman katalog /products (HomeController, page "Catalog"). */
+/** Urutan katalog: Terlaris, Produk terbaru, Harga terendah, Harga tertinggi. */
+export type CatalogSort = 'best' | 'newest' | 'low' | 'high';
+
+/** Props halaman katalog /products (HomeController, page "Store/Catalog"). */
 export interface CatalogPageProps {
-    banners: Pick<Banner, 'id' | 'image_url'>[];
     products: LengthAwarePaginated<ProductSummary>;
+    /** Kategori utama beranda dulu (judul pendek), sisanya urut nama. */
     categories: CategorySummary[];
     brands: BrandOption[];
-    totalProducts: number;
     filters: {
         search: string;
-        category: string;
-        brand: string;
-        sort: string;
+        /** Slug kategori yang dipilih (boleh lebih dari satu). */
+        category: string[];
+        /** Kode merek yang dipilih (boleh lebih dari satu). */
+        brand: string[];
+        sort: CatalogSort;
     };
 }
 
@@ -286,9 +294,13 @@ export interface BrandLogoItem {
     isActive: boolean;
 }
 
+/** Props beranda (LandingController, page "Store/Home"). */
 export interface LandingPageProps {
     homeCategories: HomeCategoryItem[];
-    bestSellers: ProductSummary[];
+    /** Tab "Semua" di "Produk terlaris" (maks. 6). */
+    featured: ProductSummary[];
+    /** Tab per kategori: slug kategori => maks. 6 produk. */
+    categoryProducts: Record<string, ProductSummary[]>;
     brandLogos: BrandLogoItem[];
 }
 
@@ -302,16 +314,6 @@ export interface AdminBrandLogosProps {
 export interface TestimonialPageProps {
     testimonials: TestimonialItem[];
     shipmentProofs: ShipmentProofItem[];
-}
-
-/** Props halaman /tentang-kami (angka nyata dari database). */
-export interface AboutPageProps {
-    facts: {
-        productCount: number;
-        brandCount: number;
-        categoryCount: number;
-        branchCount: number;
-    };
 }
 
 /** Props admin Pengaturan Website. Nilai mentah (snake_case) untuk form. */
