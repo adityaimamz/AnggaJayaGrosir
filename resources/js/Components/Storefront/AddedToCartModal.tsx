@@ -75,7 +75,7 @@ export default function AddedToCartModal({
                     </span>
                     <h2 id="addedModalTitle">Berhasil ditambahkan!</h2>
                     <p>
-                        <strong>{info.productName}</strong> ({info.quantity}{' '}
+                        <strong>{info.productName}</strong> — {info.quantity} (
                         {info.unit}) sudah masuk ke keranjang belanja.
                     </p>
                     <div className="addedActions">

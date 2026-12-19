@@ -16,7 +16,7 @@ import type {
 import { useSite } from '@/hooks/useSite';
 import { useCartItems, useWishlistItems } from '@/hooks/useStoredList';
 import { formatRupiah } from '@/lib/format';
-import { catalogUrl, productUrl, unitOf } from '@/lib/shop';
+import { catalogUrl, formatQtyUnit, productUrl } from '@/lib/shop';
 import {
     readCart,
     readWishlist,
@@ -123,7 +123,6 @@ function CartPanel({ close }: Readonly<PanelProps>) {
     return (
         <>
             {items.map((item, index) => {
-                const unit = unitOf(item.pack);
                 const size = sizeOf(item);
 
                 return (
@@ -154,7 +153,10 @@ function CartPanel({ close }: Readonly<PanelProps>) {
                                         <Icon name="Minus" />
                                     </button>
                                     <span>
-                                        {item.quantity} {unit}
+                                        {formatQtyUnit(
+                                            item.quantity,
+                                            item.pack,
+                                        )}
                                     </span>
                                     <button
                                         type="button"

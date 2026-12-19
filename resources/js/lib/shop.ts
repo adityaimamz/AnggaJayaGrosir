@@ -28,6 +28,14 @@ export function unitOf(label: string | null | undefined): string {
     return (label || 'Lusin').toLocaleLowerCase('id');
 }
 
+/** "1 (½ lusin)" atau "2 (lusin)" agar tidak terbaca sebagai pecahan campuran. */
+export function formatQtyUnit(
+    quantity: number,
+    pack: string | null | undefined,
+): string {
+    return `${quantity} (${unitOf(pack)})`;
+}
+
 /** 6285133842871 -> "+62 851-3384-2871" (format tampilan desain). */
 export function phoneIntl(number: string): string {
     const digits = number.replace(/\D/g, '');

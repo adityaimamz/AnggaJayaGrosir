@@ -10,7 +10,7 @@ import { ImagePhoto } from '@/Components/Storefront/Photo';
 import { useCartItems } from '@/hooks/useStoredList';
 import { storeLayout } from '@/Layouts/StoreLayout';
 import { formatRupiah } from '@/lib/format';
-import { unitOf } from '@/lib/shop';
+import { formatQtyUnit, unitOf } from '@/lib/shop';
 import { writeCart } from '@/lib/storage';
 import { useWhatsapp } from '@/lib/whatsapp';
 import type { CartItem } from '@/types/domain';
@@ -86,12 +86,14 @@ function signatureOf(items: CartItem[], shipping: Shipping) {
     ]);
 }
 
-/** "2 lusin" bila satuan sama, selain itu "3 item". */
+/** "1 (½ lusin)" bila satuan sama, selain itu "3 item". */
 function countLabel(items: CartItem[]) {
     const units = new Set(items.map((item) => unitOf(item.pack)));
     const count = items.reduce((sum, item) => sum + item.quantity, 0);
 
-    return units.size === 1 ? `${count} ${[...units][0]}` : `${count} item`;
+    return units.size === 1
+        ? formatQtyUnit(count, [...units][0])
+        : `${count} item`;
 }
 
 /** Nota PNG, digambar seperti contoh nota di desain (lebar 880 px). */
@@ -180,7 +182,7 @@ async function downloadInvoice(
         const size = sizeOf(item);
         ctx.fillText(
             (size ? size + ' · ' : '') +
-                `${item.quantity} ${unitOf(item.pack)} × ${formatRupiah(item.price)}`,
+                `${formatQtyUnit(item.quantity, item.pack)} × ${formatRupiah(item.price)}`,
             48,
             y + 72,
         );
@@ -205,7 +207,7 @@ function whatsappText(
         `Halo Admin Angga Jaya, saya ingin memesan (${order.orderCode}).`,
         ...items.map((item) => {
             const size = sizeOf(item);
-            return `• ${item.name}${size ? ` (${size})` : ''} × ${item.quantity} ${unitOf(item.pack)}`;
+            return `• ${item.name}${size ? ` (${size})` : ''} × ${formatQtyUnit(item.quantity, item.pack)}`;
         }),
         'Total sementara ' + formatRupiah(order.totalAmount),
         'Penerima ' + shipping.recipient.trim(),
@@ -274,7 +276,7 @@ function Receipt({ items }: Readonly<{ items: CartItem[] }>) {
                             <b>{item.name}</b>
                             <small>
                                 {size ? `${size} · ` : ''}
-                                {item.quantity} {unitOf(item.pack)} ×{' '}
+                                {formatQtyUnit(item.quantity, item.pack)} ×{' '}
                                 {formatRupiah(item.price)}
                             </small>
                         </div>

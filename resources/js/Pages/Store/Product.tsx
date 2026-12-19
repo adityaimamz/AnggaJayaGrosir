@@ -9,7 +9,7 @@ import { usePanels } from '@/Components/Storefront/panels';
 import { storeLayout } from '@/Layouts/StoreLayout';
 import { formatRupiah } from '@/lib/format';
 import { addLinesToCart, variantLabelOf } from '@/lib/product';
-import { catalogUrl, productUrl, unitOf } from '@/lib/shop';
+import { catalogUrl, formatQtyUnit, productUrl, unitOf } from '@/lib/shop';
 import { useWhatsapp } from '@/lib/whatsapp';
 import type {
     CartItem,
@@ -260,7 +260,12 @@ function Buy({ product }: Readonly<{ product: ProductDetail }>) {
                 <p className="kicker">{product.category?.name}</p>
                 <FavoriteButton product={product} />
             </div>
-            <h1>{product.name}</h1>
+            <div className="productTitleRow">
+                <h1>{product.name}</h1>
+                {product.isBestSeller && (
+                    <span className="bestSellerBadge">BEST SELLER</span>
+                )}
+            </div>
             {tracksStock(product) && (
                 <div className="availability">Stok tersedia</div>
             )}
@@ -377,8 +382,8 @@ function Buy({ product }: Readonly<{ product: ProductDetail }>) {
                 <div className="row">
                     <span id="units">
                         {count
-                            ? `Subtotal · ${count} ${unit}`
-                            : `Pilih minimal ${minimum} ${unit}`}
+                            ? `Subtotal · ${formatQtyUnit(count, product.unitLabel)}`
+                            : `Pilih minimal ${formatQtyUnit(minimum, product.unitLabel)}`}
                     </span>
                     <strong id="total" aria-live="polite">
                         {formatRupiah(total)}

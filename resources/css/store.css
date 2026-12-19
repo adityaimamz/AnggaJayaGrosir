@@ -4462,3 +4462,45 @@ footer :focus-visible {
     background: #c62828;
     color: #fff;
 }
+
+/* Badge BEST SELLER di samping judul halaman detail produk */
+.productTitleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 4px 0 12px;
+}
+.productTitleRow h1 {
+    margin: 0;
+}
+.bestSellerBadge {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: var(--honey);
+    color: #3d2800;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    .productTitleRow {
+        margin-top: 2px;
+        gap: 6px 10px;
+    }
+    .bestSellerBadge {
+        font-size: 10px;
+        padding: 4px 8px;
+    }
+}
+
+/* Pastikan label jumlah seperti "1 (½ lusin)" di stepper keranjang tetap 1 baris */
+.line .quantity span {
+    white-space: nowrap;
+}

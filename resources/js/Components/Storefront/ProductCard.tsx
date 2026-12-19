@@ -43,7 +43,9 @@ export default function ProductCard({
     product,
     favorite = true,
 }: Readonly<{ product: ProductSummary; favorite?: boolean }>) {
-    const badge = product.highlightBadge;
+    const isBestSeller =
+        product.isBestSeller || product.highlightBadge === 'TERLARIS';
+    const isNew = !isBestSeller && product.highlightBadge === 'BARU';
 
     return (
         <article>
@@ -52,8 +54,8 @@ export default function ProductCard({
                 <strong>{product.name}</strong>
                 <PriceTag price={product.minPrice} unit={product.unitLabel} />
             </Link>
-            {badge === 'TERLARIS' && <span className="tag">TERLARIS</span>}
-            {badge === 'BARU' && <span className="tag new">BARU</span>}
+            {isBestSeller && <span className="tag">BEST SELLER</span>}
+            {isNew && <span className="tag new">BARU</span>}
             {favorite && <FavoriteButton product={product} />}
         </article>
     );
